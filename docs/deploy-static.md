@@ -8,6 +8,12 @@ npm run build:static
 
 This generates `dist/` and precompressed `.br` + `.gz` files.
 
+`build:static` runs `scripts/build-static.mjs`: it builds and precompresses into
+`dist.next-<pid>/` and then renames that directory to `dist/`. The live `dist/`
+stays in place for the whole build, so pages do not answer 404 during a deploy
+or a Ghost rebuild, and a failed build leaves the previous site untouched.
+Plain `npm run build` still builds in place and is for local use only.
+
 ## Caddy (example)
 ```caddyfile
 amalfi.day {
