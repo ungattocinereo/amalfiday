@@ -227,6 +227,38 @@ const testimonials = [
 const allShoots = [...individualShoots, ...coupleAndFamilyShoots]
 const soloPackages = Object.values(photographyPackages).filter(pkg => pkg.session === 'solo')
 const couplePackages = Object.values(photographyPackages).filter(pkg => pkg.session === 'couple')
+
+// Plain-text copy of the visible FAQ below, for the FAQPage structured data.
+// Keep the two in sync when an answer changes.
+const packagePrices = (packages: typeof soloPackages) =>
+  packages.map(pkg => `€${pkg.price} for ${pkg.durationMinutes} minutes with ${pkg.photoCount}+ retouched photos`).join('; ')
+const hubFaqs = [
+  {
+    q: "Will you help me if I don't know how to pose?",
+    a: `Yes. Greg guides you throughout the session, from where to put your hands to small changes in posture, gaze and movement. No modeling experience is needed. A free PhotoPoses guide is available at ${photography.poseGuideUrl}.`,
+  },
+  {
+    q: 'Where on the Amalfi Coast can we take photos?',
+    a: 'Greg is based in Atrani and photographs in Amalfi, Ravello, Positano, Praiano, Conca dei Marini, Maiori and Sorrento, on the Path of the Gods, and in Tramonti. Atrani and Amalfi are included in the base travel zone; other towns have a travel fee listed on the page.',
+  },
+  {
+    q: 'How much does a photoshoot with Greg cost?',
+    a: `Solo packages are ${packagePrices(soloPackages)}. Couple packages are ${packagePrices(couplePackages)}. Couple prices cover both people. Travel fees, add-ons and seasonal offers are listed on the page.`,
+  },
+  {
+    q: 'Can I book through Airbnb, Localgrapher or GetYourGuide?',
+    a: `Yes. Greg's photography is on Airbnb (${photography.airbnbUrl}), Localgrapher (${photography.localgrapherUrl}) and GetYourGuide (${photography.getYourGuideUrl}). You can also book directly at ${site.url}/contact/. Packages and terms on the platforms may differ from direct bookings.`,
+  },
+  {
+    q: 'Which languages do you speak, and when will I receive my photos?',
+    a: 'Greg speaks English, Italian and Russian. Standard delivery is within 7 business days, through a private online gallery with 90 days to download the edited, high-resolution JPEGs.',
+  },
+  {
+    q: 'What happens if it rains on the day?',
+    a: 'If rain affects the shoot, it is rescheduled for free. Greg stays in touch about the forecast and agrees on a new time with you.',
+  },
+]
+
 const hubJsonLd = [
   photographerSchema,
   {
@@ -249,6 +281,25 @@ const hubJsonLd = [
       priceCurrency: 'EUR',
       url: `${photography.url}#${pkg.id}`,
       itemOffered: { '@id': photography.serviceId },
+    })),
+    // The same guest reviews shown in the "What Guests Say" section.
+    review: testimonials.map((item) => ({
+      '@type': 'Review',
+      author: { '@type': 'Person', name: item.author },
+      reviewBody: item.quote,
+      ...(item.date ? { datePublished: item.date } : {}),
+      ...(item.rating ? { reviewRating: { '@type': 'Rating', ratingValue: item.rating, bestRating: 5 } } : {}),
+      ...(item.sourceUrl ? { publisher: { '@type': 'Organization', name: 'GetYourGuide', url: item.sourceUrl } } : {}),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${photography.url}#faq`,
+    mainEntity: hubFaqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: { '@type': 'Answer', text: faq.a },
     })),
   },
   {
