@@ -10,6 +10,8 @@ const FIELD_LIMITS = {
   message: 2000,
 }
 
+const GUIDE_SERVICE_PREFIX = /^Guide\s*·\s*/
+
 const requestBuckets = new Map()
 
 const escapeHtml = (value) =>
@@ -139,6 +141,9 @@ export default async function handler(req, res) {
   const dates = payloadValue('dates')
   const message = payloadValue('message')
   const service = payloadValue('service')
+  // The guide (guide.amalfi.day) marks its requests with source: "guide".
+  // Its first builds only prefixed the service with "Guide · ", so accept that too.
+  const fromGuide = payloadValue('source') === 'guide' || GUIDE_SERVICE_PREFIX.test(service)
 
   if (!contact || !dates || !service) {
     res.status(400).json({ error: 'Missing required fields' })
@@ -193,7 +198,7 @@ export default async function handler(req, res) {
   const safeName = escapeHtml(name || '—')
   const safeContact = escapeHtml(contact)
   const safeDates = escapeHtml(dates)
-  const safeService = escapeHtml(service)
+  const safeService = escapeHtml(fromGuide ? service.replace(GUIDE_SERVICE_PREFIX, '') : service)
   const safeMessage = escapeHtml(message || '—')
 
   const technicalLines = [
@@ -208,7 +213,7 @@ export default async function handler(req, res) {
   ].join('\n')
 
   const lines = [
-    '📩 <b>New Amalfi.Day inquiry</b>',
+    fromGuide ? '🍋🍋🍋 <b>Amalfi guide inquiry</b>' : '📩 <b>New Amalfi.Day inquiry</b>',
     '',
     `👤 <b>Name:</b> ${safeName}`,
     `📞 <b>Contact:</b> ${safeContact}`,
