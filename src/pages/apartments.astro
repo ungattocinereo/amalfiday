@@ -8,7 +8,8 @@ import { site, business } from '../data/site'
 const pageTitle = 'CristallPont Amalfi Day: Apartments & Rooms in Atrani'
 const pageDescription =
   'CristallPont Amalfi Day: rooms, suites and apartments in Atrani on the Amalfi Coast, plus Ravello. Book direct on this site, or on Booking.com and Airbnb.'
-const shareImage = '/apartments/3-view-from-cristall-Pont.jpg'
+const heroDirectory = '/apartments/hero'
+const shareImage = `${heroDirectory}/sea-balcony-1920.webp`
 
 const lodgingId = `${site.url}/apartments/#lodging`
 
@@ -163,10 +164,13 @@ const stats = [
 ]
 
 const heroSlides = [
-  { image: '/apartments/3-view-from-cristall-Pont.jpg', label: 'Atrani', alt: 'View over the rooftops and sea of Atrani at CristallPont Amalfi Day on the Amalfi Coast' },
-  { image: '/apartments/villa-ravello-amalfiday-rent-1500x770.webp', label: 'Ravello', alt: 'Villa apartment in Ravello, part of the Amalfi.Day stays' },
-  { image: '/apartments/dragone-2.webp', label: 'Rooms', alt: 'Room with balcony in Atrani, Amalfi Coast' },
-  { image: '/apartments/harmony.jpg.avif', label: 'Suites', alt: 'Suite Harmony, an apartment by the sea in Atrani' },
+  { image: 'sea-balcony', label: 'Sea view', alt: 'Morning light through an open balcony door overlooking the sea and mountains' },
+  { image: 'atrani-at-dusk', label: 'Atrani', alt: 'Atrani’s church and coastal houses at dusk' },
+  { image: 'painted-headboards', label: 'Interiors', alt: 'Double bedroom with painted headboards and a tall window' },
+  { image: 'orange-bedroom', label: 'Orange room', alt: 'Bedroom with an orange bedspread and lace balcony curtains' },
+  { image: 'rooftops', label: 'Rooftops', alt: 'Whitewashed houses and green shutters above the streets of Atrani' },
+  { image: 'green-shutters', label: 'Balcony', alt: 'Bedroom opening onto a balcony with green shutters' },
+  { image: 'sunlit-bedroom', label: 'Sunlight', alt: 'Sunlight through lace curtains beside a bed and writing desk' },
 ]
 
 const heroTags = [
@@ -209,11 +213,27 @@ const testimonials = [
 <BaseLayout title={pageTitle} description={pageDescription} image={shareImage} jsonLd={apartmentsSchema}>
   <section class="apt-hero hero--dark hero-bottom">
     <div class="apt-hero__slides" aria-hidden="true">
-      {heroSlides.map((slide, i) => (
-        <div class={`apt-hero__slide ${i === 0 ? 'is-active' : ''}`}>
-          <img src={slide.image} alt={slide.alt} loading={i === 0 ? 'eager' : 'lazy'} />
-        </div>
-      ))}
+      {heroSlides.map((slide, i) => {
+        const Container = i === 0 ? 'div' : 'template'
+        const path = `${heroDirectory}/${slide.image}`
+        return (
+          <div class={`apt-hero__slide ${i === 0 ? 'is-active' : ''}`}>
+            <Container>
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset={`${path}-portrait.webp`} />
+                <img
+                  src={`${path}-1280.webp`}
+                  srcset={`${path}-1280.webp 1280w, ${path}-1920.webp 1920w`}
+                  sizes="100vw"
+                  width="1920" height="1200"
+                  alt={slide.alt}
+                  fetchpriority={i === 0 ? 'high' : 'auto'}
+                />
+              </picture>
+            </Container>
+          </div>
+        )
+      })}
     </div>
     <div class="apt-hero__vignette hero-shade"></div>
     <div class="apt-hero__content hero-content">
@@ -433,8 +453,19 @@ const testimonials = [
       )
     }
 
-    function go(next) {
+    let requested = current
+    async function go(next) {
+      requested = next
       if (next === current) return
+      const slide = slides[next]
+      const template = slide.querySelector('template')
+      if (template) template.replaceWith(template.content.cloneNode(true))
+      try {
+        await slide.querySelector('img').decode()
+      } catch {
+        return
+      }
+      if (requested !== next || current === next) return
       freezeSlideTransform(slides[current])
       slides[current].classList.remove('is-active')
       dots[current].classList.remove('is-active')
@@ -768,6 +799,9 @@ const testimonials = [
 
   .apt-hero__progress {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: min(32rem, 42vw);
     gap: 0.6rem;
   }
 
@@ -872,13 +906,15 @@ const testimonials = [
 
     .apt-hero__progress {
       align-self: flex-start;
+      max-width: 100%;
+      justify-content: flex-start;
     }
   }
 
   @media (max-width: 600px) {
-    .apt-hero__vignette {
+    .apt-hero.hero-bottom > .apt-hero__vignette {
       background:
-        linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.3) 60%, transparent 85%),
+        linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.38) 65%, transparent 100%),
         linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, transparent 50%),
         radial-gradient(ellipse at 50% 0%, transparent 50%, rgba(0, 0, 0, 0.18) 100%);
     }
