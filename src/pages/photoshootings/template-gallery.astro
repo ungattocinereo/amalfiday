@@ -30,7 +30,6 @@ const reviewExample = getPhotoshoot('nathalie-amalfi')
 
     <section class="gs-story gs-wrap" id="gs-story">
       <div class="gs-story__heading" data-reveal>
-        <span class="gs-eyebrow">An unexpected journey</span>
         <h2>Discovering<br /><em>the Amalfi Coast.</em></h2>
       </div>
       <div class="gs-story__copy" data-reveal>
@@ -44,7 +43,7 @@ const reviewExample = getPhotoshoot('nathalie-amalfi')
     </section>
 
     <section class="gs-chapter gs-rail" id="gs-chapter-1" data-gallery="rail" aria-labelledby="gs-title-1">
-      <header class="gs-chapter__heading gs-wrap" data-reveal><div><span class="gs-eyebrow">01 / The journey</span><h2 id="gs-title-1">A little <em>further.</em></h2></div><p>One afternoon.<br />A whole new perspective.</p></header>
+      <header class="gs-chapter__heading gs-wrap" data-reveal><div><h2 id="gs-title-1">A little <em>further.</em></h2></div><p>One afternoon.<br />A whole new perspective.</p></header>
       <div class="gs-scroll-scene">
         <div class="gs-stage">
           <div class="gs-stage__meta gs-wrap"><span class="gs-small-index">Ravello / The sequence</span><span class="gs-gesture"><i class="ph ph-arrow-right" aria-hidden="true"></i><span class="gs-desktop-hint">Scroll to wander</span><span class="gs-touch-hint">Swipe to wander</span></span></div>
@@ -61,10 +60,10 @@ const reviewExample = getPhotoshoot('nathalie-amalfi')
       </div>
     </section>
 
-    <section class="gs-bridge gs-wrap" data-reveal><span class="gs-eyebrow">A change of pace</span><p>When the crowd fades,<br /><em>the real story begins.</em></p><span class="gs-bridge__line"></span></section>
+    <section class="gs-bridge gs-wrap" data-reveal><p>When the crowd fades,<br /><em>the real story begins.</em></p><span class="gs-bridge__line"></span></section>
 
     <section class="gs-chapter gs-spreads" id="gs-chapter-2" data-gallery="spreads" aria-labelledby="gs-title-2">
-      <header class="gs-chapter__heading gs-wrap" data-reveal><div><span class="gs-eyebrow">02 / In good company</span><h2 id="gs-title-2">Better <em>together.</em></h2></div><p>Two frames.<br />A conversation in light.</p></header>
+      <header class="gs-chapter__heading gs-wrap" data-reveal><div><h2 id="gs-title-2">Better <em>together.</em></h2></div><p>Two frames.<br />A conversation in light.</p></header>
       <div class="gs-spreads__viewport" tabindex="0" aria-label="Photo spreads. Drag, swipe or use the arrow keys to browse.">
         {spreads.map((spread, index) => <div class="gs-spread" data-spread={index}>
           <div class="gs-spread__photos">{spread.map(image => <figure class:list={['gs-spread__frame', { 'is-portrait': image.portrait }]} style={`--photo-ratio:${image.ratio}`}><a class="gs-photo" href={image.original} data-open-photo={image.index} aria-label={`Open photograph ${image.index + 1}: ${image.alt}`}><img src={image.src} srcset={image.srcset} sizes="(max-width: 700px) 44vw, 42vw" width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" draggable="false" /><span class="gs-photo__expand"><i class="ph ph-arrows-out" aria-hidden="true"></i></span></a><figcaption>{String(image.index + 1).padStart(2, '0')} / Loreana in Ravello</figcaption></figure>)}</div>
@@ -74,10 +73,10 @@ const reviewExample = getPhotoshoot('nathalie-amalfi')
       <GalleryStudyControls images={images} label="In good company" paired />
     </section>
 
-    <section class="gs-bridge gs-wrap" data-reveal><span class="gs-eyebrow">Nothing to rush</span><p>Some moments deserve<br /><em>a little longer.</em></p><span class="gs-bridge__line"></span></section>
+    <section class="gs-bridge gs-wrap" data-reveal><p>Some moments deserve<br /><em>a little longer.</em></p><span class="gs-bridge__line"></span></section>
 
     <section class="gs-chapter gs-dissolve" id="gs-chapter-3" data-gallery="dissolve" aria-labelledby="gs-title-3">
-      <header class="gs-chapter__heading gs-wrap" data-reveal><div><span class="gs-eyebrow">03 / Stay a moment</span><h2 id="gs-title-3">Just <em>be here.</em></h2></div><p>Let the light linger.<br />Let the rest disappear.</p></header>
+      <header class="gs-chapter__heading gs-wrap" data-reveal><div><h2 id="gs-title-3">Just <em>be here.</em></h2></div><p>Let the light linger.<br />Let the rest disappear.</p></header>
       <div class="gs-scroll-scene"><div class="gs-stage">
         <div class="gs-dissolve__viewport" tabindex="0" aria-label="Photographs. Use the arrow keys to browse.">
           {images.map((image, index) => <figure class:list={['gs-dissolve__frame', { 'is-active': index === 0 }]}>
@@ -91,7 +90,6 @@ const reviewExample = getPhotoshoot('nathalie-amalfi')
     <GalleryFour images={images} name="Loreana" location="Ravello" />
 
     <section class="gs-cta gs-wrap" data-reveal>
-      <span class="gs-eyebrow"><i class="ph ph-camera" aria-hidden="true"></i> Your turn to remember</span>
       <h2>A place. A feeling.<br /><em>A story that’s yours.</em></h2>
       <p>Tell me a little about yourself.<br />I’ll take care of the light, the places, and the quiet moments in between.</p>
       <a class="gs-button gs-request-trigger" href="/contact?service=Photoshooting" data-request aria-haspopup="dialog" aria-controls="gs-request"><span class="gs-request-trigger__label">Request a photoshoot</span><span class="gs-request-trigger__icon" aria-hidden="true"><i class="ph ph-arrow-right" aria-hidden="true"></i><i class="ph ph-camera" aria-hidden="true"></i></span></a>
@@ -101,7 +99,7 @@ const reviewExample = getPhotoshoot('nathalie-amalfi')
   </div>
 
   <dialog class="gs-dialog gs-lightbox" id="gs-lightbox" aria-label="Photograph viewer">
-    <div class="gs-lightbox__top"><span class="gs-eyebrow">Loreana / Ravello</span><button class="gs-icon" type="button" data-close aria-label="Close photograph viewer"><i class="ph ph-x" aria-hidden="true"></i></button></div>
+    <div class="gs-lightbox__top"><span class="gs-small-index">Loreana / Ravello</span><button class="gs-icon" type="button" data-close aria-label="Close photograph viewer"><i class="ph ph-x" aria-hidden="true"></i></button></div>
     <div class="gs-lightbox__image"><img alt="" /></div>
     <GalleryStudyControls images={images} label="Full-size photographs" />
     <p class="sr-only" data-lightbox-status aria-live="polite"></p>

@@ -98,11 +98,10 @@ const postJsonLd = [
     <div class="post-hero__content hero-content">
       <div class="container hero-container">
         <div class="post-hero__copy">
-          <a class="post-hero__section" href="/blog/">Amalfi Notes</a>
-          <span class="post-hero__cat">{post.tag}</span>
           <h1 class="post-hero__title">{post.title}</h1>
           {post.excerpt && <p class="post-hero__lead">{post.excerpt}</p>}
           <div class="post-hero__meta">
+            <a class="post-hero__section" href="/blog/">Amalfi Notes</a>
             <span>{post.author.name}</span>
             <span><i class="ph ph-calendar-blank" aria-hidden="true"></i> {post.date}</span>
             {post.readingTime > 0 && <span><i class="ph ph-clock" aria-hidden="true"></i> {post.readingTime} min read</span>}

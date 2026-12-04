@@ -199,7 +199,7 @@ const jsonLd = [
       </picture>
       <div class="gs-hero__veil"></div>
       <div class="gs-hero__content hero-container">
-        <div class="gs-eyebrow"><div class="gs-hero__location">{kindPhrase} {onPath ? 'on the' : 'in'} <CityLabel name={shoot.location} />, Italy</div><PhotoshootHeroDate date={shoot.date} dateTime={shoot.dateTime} /></div>
+        <div class="gs-eyebrow"><div class="gs-hero__location"><CityLabel name={shoot.location} />, Italy</div><PhotoshootHeroDate date={shoot.date} dateTime={shoot.dateTime} /></div>
         <h1>{shoot.heading.lead}<br /><em>{shoot.heading.accent}</em></h1>
         <div class="gs-hero__bottom"><PhotoshootHeroSummary description={shoot.summary} context={context} images={shoot.frames} inline /><a href="#gs-story" aria-label="Discover the story"><span>Discover</span><i class="ph ph-arrow-down" aria-hidden="true"></i></a></div>
       </div>
@@ -216,7 +216,6 @@ const jsonLd = [
       <PhotoshootGallery chapter={chapter} images={chapter.frameIds.map(id => frames.find(frame => frame.id === id)!)} number={index + 1} name={shoot.name} location={shoot.location} />
     </>)}
     <section class="gs-cta gs-wrap" data-reveal>
-      <span class="gs-eyebrow"><i class="ph ph-camera" aria-hidden="true"></i> Your turn to remember</span>
       <h2>A place. A feeling.<br /><em>A story that’s yours.</em></h2>
       <p>Tell me a little about yourself.<br />I’ll take care of the light, the places, and the quiet moments in between.</p>
       <a class="gs-button gs-request-trigger" href="/contact?service=Photoshooting" data-request aria-haspopup="dialog" aria-controls="gs-request"><span class="gs-request-trigger__label">Request a photoshoot</span><span class="gs-request-trigger__icon" aria-hidden="true"><i class="ph ph-arrow-right" aria-hidden="true"></i><i class="ph ph-camera" aria-hidden="true"></i></span></a>
@@ -225,7 +224,7 @@ const jsonLd = [
     {shoot.review && <PhotoshootReview review={shoot.review} location={shoot.location} />}
   </div>
   <dialog class="gs-dialog gs-lightbox" id="gs-lightbox" aria-label="Photograph viewer">
-    <div class="gs-lightbox__top"><span class="gs-eyebrow">{shoot.name} / {shoot.location}</span><button class="gs-icon" type="button" data-close aria-label="Close photograph viewer"><i class="ph ph-x" aria-hidden="true"></i></button></div>
+    <div class="gs-lightbox__top"><span class="gs-small-index">{shoot.name} / {shoot.location}</span><button class="gs-icon" type="button" data-close aria-label="Close photograph viewer"><i class="ph ph-x" aria-hidden="true"></i></button></div>
     <div class="gs-lightbox__image"><img alt="" /></div>
     <GalleryStudyControls label="Full-size photographs" images={frames} />
     <p class="sr-only" data-lightbox-status aria-live="polite"></p>

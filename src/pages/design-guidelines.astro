@@ -152,7 +152,7 @@ const rules = [
   'Primary links and CTAs use `--color-accent`; secondary actions use azure.',
   'Headings always use `--font-display`; body text stays muted.',
   'Every heading must include 1–2 words in orange italic using `.accent-italic`.',
-  'Headings may have an eyebrow above them styled like “Moodboard Shift” in `/photoshootings/template` (`.shoot-bridge__eyebrow`).',
+  'Only individual photoshoot heroes display an eyebrow with the shoot location and date.',
   'Cards keep border + shadow; lift on hover with `--shadow-lift`.',
   'Respect `prefers-reduced-motion` and keep animation subtle.',
 ]
@@ -161,9 +161,6 @@ const rules = [
 <BaseLayout title={pageTitle} description={pageDescription} image={shareImage}>
   <section class="guide-hero hero--dark">
     <div class="container guide-hero__inner hero-container">
-      <span class="badge guide-hero__badge">
-        <i class="ph ph-compass" aria-hidden="true"></i> Design system
-      </span>
       <h1>Amalfi.Day Design Guidelines</h1>
       <p>
         This document captures the project’s visual language: tokens, typography, grid,
@@ -206,7 +203,6 @@ const rules = [
       </div>
       <div class="guide-headings">
         <div class="card guide-heading-card">
-          <div class="guide-eyebrow">Moodboard Shift</div>
           <h3 class="guide-heading-title">
             Every heading needs <span class="accent-italic">orange italic</span> words
           </h3>
@@ -215,11 +211,9 @@ const rules = [
           </p>
         </div>
         <div class="card guide-heading-card">
-          <div class="guide-eyebrow">Eyebrow Label</div>
-          <h3 class="guide-heading-title">Optional eyebrow above headings</h3>
+          <h3 class="guide-heading-title">Location and date</h3>
           <p class="guide-heading-body">
-            Style matches <code>/photoshootings/template</code>
-            <code>.shoot-bridge__eyebrow</code>: uppercase mono, wide letter spacing.
+            On individual photoshoot pages, place the location and date together above the title.
           </p>
         </div>
       </div>
@@ -277,9 +271,7 @@ const rules = [
         <p>We blend editorial headline drama with calm body text for long stories.</p>
         <p class="guide-note">
           Requirement: every headline must include 1–2 orange italic words via
-          <code>.accent-italic</code>. Headings may also include an eyebrow above, styled
-          like “Moodboard Shift” in <code>/photoshootings/template</code>
-          (<code>.shoot-bridge__eyebrow</code>): uppercase mono, wide letter spacing.
+          <code>.accent-italic</code>.
         </p>
       </div>
       <div class="guide-type">

@@ -46,7 +46,6 @@ const storyCards = cards.slice(0, 6)
 {showSlider && <section class="home-photos" id="photo-sessions" aria-labelledby="home-photos-title">
   <div class="container home-photos__intro">
     <div>
-      <span class="home-photos__eyebrow">Through my lens / Amalfi Coast</span>
       <h2 id="home-photos-title">Photo <span class="accent-italic">sessions</span></h2>
     </div>
     <p>Just you. Or the two of you.<br />A little time on the coast, a story to keep.</p>
@@ -62,7 +61,6 @@ const storyCards = cards.slice(0, 6)
         </picture>
         <div class="photo-showcase__veil"></div>
         <div class="container photo-showcase__caption">
-          <span class="photo-showcase__label">{shoot.category === 'couple' ? 'A story for two' : 'A moment for yourself'} <span aria-hidden="true">/</span> <CityLabel name={shoot.location} /></span>
           <h3>{shoot.heading.lead}<br /><em>{shoot.heading.accent}</em></h3>
           <a href={`/photoshootings/${shoot.slug}/`}>Discover {shoot.name}’s story <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
         </div>
@@ -89,7 +87,7 @@ const storyCards = cards.slice(0, 6)
 {showStories && <section class="home-photos home-photos--stories" aria-labelledby="home-stories-title">
   <div class="container home-photos__stories">
     <div class="home-photos__stories-heading">
-      <div><span class="home-photos__eyebrow">Real people. Their own stories.</span><h2 id="home-stories-title">Find your <span class="accent-italic">inspiration.</span></h2></div>
+      <div><h2 id="home-stories-title">Find your <span class="accent-italic">inspiration.</span></h2></div>
       <p>Solo portraits, mornings together &amp; moments worth remembering.</p>
     </div>
     <div class="home-photos__grid" aria-label="Selected individual and couple photoshoots">

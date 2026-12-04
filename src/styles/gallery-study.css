@@ -122,7 +122,7 @@
    clear area between navigation and captions instead of adding another crop. */
 .gs-immersive__frame[data-fit='contain'] { padding: 104px 24px 310px; }
 .gs-immersive__frame[data-fit='contain'] img { object-fit: contain; object-position: center !important; }
-.gs-immersive[data-active-fit='contain'] .gs-immersive__top .gs-eyebrow { visibility: hidden; }
+.gs-immersive[data-active-fit='contain'] .gs-immersive__top .gs-small-index { visibility: hidden; }
 .gs-immersive[data-active-fit='contain'] .gs-immersive__veil { opacity: .2; }
 @media (max-width: 900px) {
   /* The mobile logo has no header pill behind it on these dark margins. */
@@ -130,8 +130,8 @@
 }
 .gs-immersive__veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #070c1259 0%, #070c121a 26%, transparent 42%, #070c1233 57%, #070c12c2 88%, #070c12e0 100%); }
 .gs-immersive__top { position: absolute; top: max(112px, env(safe-area-inset-top)); inset-inline: clamp(24px, 4vw, 64px); display: flex; align-items: center; justify-content: space-between; gap: 20px; pointer-events: none; }
-.gs-immersive__top .gs-eyebrow { line-height: 1.8; text-shadow: 0 1px 12px #0005; }
-.gs-immersive__top .gs-eyebrow span { margin-left: 18px; opacity: .8; }
+.gs-immersive__top .gs-small-index { color: inherit; line-height: 1.8; text-shadow: 0 1px 12px #0005; }
+.gs-immersive__top .gs-small-index span { margin-left: 18px; opacity: .8; }
 .gs-immersive__top a { pointer-events: auto; }
 .gs-immersive__overlay { position: absolute; inset-inline: clamp(24px, 4vw, 64px); bottom: max(24px, env(safe-area-inset-bottom)); pointer-events: none; }
 .gs-immersive__story { max-width: 620px; padding-bottom: 24px; text-shadow: 0 2px 22px #0003; }
@@ -244,8 +244,8 @@
   .gs-dissolve__frame { padding-inline: 20px; height: 56svh; }
   .gs-immersive { margin-top: 64px; }
   .gs-immersive__top { top: 96px; inset-inline: 20px; }
-  .gs-immersive__top .gs-eyebrow { font-size: 8px; }
-  .gs-immersive__top .gs-eyebrow span { display: block; margin-left: 0; }
+  .gs-immersive__top .gs-small-index { font-size: 8px; }
+  .gs-immersive__top .gs-small-index span { display: block; margin-left: 0; }
   .gs-immersive__overlay { inset-inline: 20px; bottom: max(18px, env(safe-area-inset-bottom)); }
   .gs-immersive__story { padding-bottom: 18px; }
   .gs-immersive__story .gs-eyebrow { font-size: 8px; margin-bottom: 12px; }
@@ -257,7 +257,7 @@
   .gs-cta .gs-eyebrow { font-size: 9px; }
   .gs-cta p { font-size: 13px; }
   .gs-lightbox { padding: 12px 14px max(12px, env(safe-area-inset-bottom)); }
-  .gs-lightbox__top .gs-eyebrow { font-size: 9px; }
+  .gs-lightbox__top .gs-small-index { font-size: 9px; }
   .gs-lightbox__image { height: calc(100dvh - 220px); padding: 10px 0 0; }
   .gs-lightbox .gs-controls { margin-top: 8px; }
 }

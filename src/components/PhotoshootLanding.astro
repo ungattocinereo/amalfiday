@@ -112,7 +112,6 @@ const jsonLd = [
     <div class="lp-hero__vignette hero-shade" aria-hidden="true"></div>
     <div class="lp-hero__content hero-content">
       <div class="container hero-container">
-        <span class="lp-hero__eyebrow">{page.hero.eyebrow}</span>
         <h1 class:list={['lp-hero__title', { 'lp-hero__title--long': page.hero.lead.length > 12 }]}>{page.hero.lead}<br /><span class="lp-hero__title-accent">{page.hero.accent}</span></h1>
         <p class="lp-hero__lead">{page.hero.intro}</p>
         <div class="lp-hero__actions">
@@ -134,7 +133,6 @@ const jsonLd = [
       </nav>
       <div class="lp-answer__grid">
         <div class="lp-answer__copy">
-          <span class="pricing__eyebrow">The short answer</span>
           <h2 id="lp-answer-title">{page.answer.title}</h2>
           {page.answer.paragraphs.map(text => <p>{text}</p>)}
         </div>
@@ -152,7 +150,6 @@ const jsonLd = [
     <section class:list={['section', 'lp-section', { 'lp-section--alt': index % 2 === 0 }]} id={section.id} aria-labelledby={`lp-section-${index}`}>
       <div class="container">
         <div class="cat-header">
-          <span class="pricing__eyebrow">{section.eyebrow}</span>
           <h2 id={`lp-section-${index}`}>{section.title} <span class="accent-italic">{section.accent}</span></h2>
         </div>
         {section.paragraphs && <div class="lp-prose">{section.paragraphs.map(html => <p set:html={html} />)}</div>}
@@ -185,7 +182,6 @@ const jsonLd = [
   <section class="section lp-stories" id="stories" aria-labelledby="lp-stories-title">
     <div class="container">
       <div class="cat-header">
-        <span class="pricing__eyebrow">{page.shoots.eyebrow}</span>
         <h2 id="lp-stories-title">{page.shoots.title} <span class="accent-italic">{page.shoots.accent}</span></h2>
         <p class="cat-header__desc">{page.shoots.desc}</p>
       </div>
@@ -199,7 +195,6 @@ const jsonLd = [
     <section class="section pricing pricing--alt" id="pricing" aria-labelledby="lp-pricing-title">
       <div class="container">
         <div class="cat-header cat-header--center">
-          <span class="pricing__eyebrow">Transparent pricing</span>
           <h2 id="lp-pricing-title">{page.pricing === 'solo' ? 'Solo' : 'Couple'} <span class="accent-italic">packages</span></h2>
           {page.pricingNote && <p class="cat-header__desc">{page.pricingNote}</p>}
         </div>
@@ -211,7 +206,6 @@ const jsonLd = [
   <section class="section lp-travel" id="travel-fees" aria-labelledby="lp-travel-title">
     <div class="container">
       <div class="cat-header">
-        <span class="pricing__eyebrow">Travel zones</span>
         <h2 id="lp-travel-title">Travel <span class="accent-italic">fees</span></h2>
         <p class="cat-header__desc">Base zone (Atrani &amp; Amalfi) is included in every package. For sessions in other towns, a small travel fee applies. Full prices, add-ons and policies are on the <a href="/photoshootings/#pricing">photoshoots page</a>.</p>
       </div>
@@ -236,7 +230,6 @@ const jsonLd = [
   <section class="section photography-faq lp-faq" id="faq" aria-labelledby="lp-faq-title">
     <div class="container photography-faq__inner">
       <div class="cat-header">
-        <span class="pricing__eyebrow">Questions people ask</span>
         <h2 id="lp-faq-title">Frequently asked <span class="accent-italic">questions</span></h2>
       </div>
       {page.faqs.map(faq => (
@@ -251,7 +244,6 @@ const jsonLd = [
   <section class="section lp-related" aria-labelledby="lp-related-title">
     <div class="container">
       <div class="cat-header">
-        <span class="pricing__eyebrow">Keep planning</span>
         <h2 id="lp-related-title">More ways to <span class="accent-italic">find your shoot</span></h2>
       </div>
       <div class="lp-links">
@@ -281,7 +273,6 @@ const jsonLd = [
   <section class="section pricing-cta">
     <div class="container">
       <div class="pricing-cta__inner">
-        <span class="pricing-cta__tag">Ready to book?</span>
         <h2 class="pricing-cta__title">Tell me your dates and what you imagine.<br />I’ll take care of the light and the places.</h2>
         <p class="pricing-cta__lead">A personal reply, no commitment or payment.<br />Languages: English, Italian, Russian.</p>
         <div class="pricing-cta__actions">

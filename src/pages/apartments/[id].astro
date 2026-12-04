@@ -176,7 +176,6 @@ const jsonLd = [
 
       <div class="apd__grid">
         <div class="apd__main">
-          <span class="apd__eyebrow">{typeLabel} · {town}</span>
           <h1 id="apd-title" class="apd__title">{name} <span class="accent-italic">in {town}</span></h1>
           <div class="apd__answer">
             {answer.map((text) => <p>{text}</p>)}
@@ -248,7 +247,6 @@ const jsonLd = [
   <section class="section apd-section apd-section--alt" aria-labelledby="apd-about-title">
     <div class="container apd-about">
       <div class="apd-about__copy">
-        <span class="apd__eyebrow">About the {kind === 'room' ? 'room' : kind === 'suite' ? 'suite' : 'apartment'}</span>
         <h2 id="apd-about-title">Inside <span class="accent-italic">{name}</span></h2>
         <p>{apartment.description}</p>
       </div>
@@ -267,7 +265,6 @@ const jsonLd = [
 
   <section class="section apd-section" aria-labelledby="apd-here-title">
     <div class="container">
-      <span class="apd__eyebrow">Getting here</span>
       <h2 id="apd-here-title">How to reach <span class="accent-italic">{town}</span></h2>
       <div class="apd-prose">
         {town === 'Atrani' ? (
@@ -294,7 +291,6 @@ const jsonLd = [
 
   <section class="section apd-section apd-section--alt" aria-labelledby="apd-more-title">
     <div class="container">
-      <span class="apd__eyebrow">Keep looking</span>
       <h2 id="apd-more-title">More <span class="accent-italic">stays</span></h2>
       <div class="apd-links">
         {siblings.map((item) => (

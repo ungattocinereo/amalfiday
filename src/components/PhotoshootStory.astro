@@ -15,7 +15,6 @@ const { story, id, location, facts, more = [] } = Astro.props
 ---
 <section class="gs-story gs-wrap" id={id}>
   <div class="gs-story__heading" data-reveal>
-    <span class="gs-eyebrow">{story.eyebrow}</span>
     <h2>{story.heading.lead}<br /><em>{story.heading.accent}</em>{story.heading.tail && ` ${story.heading.tail}`}</h2>
   </div>
   <div class="gs-story__copy" data-reveal>

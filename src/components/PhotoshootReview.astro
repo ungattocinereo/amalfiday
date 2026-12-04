@@ -14,7 +14,6 @@ if (review.rating !== undefined && (!Number.isInteger(review.rating) || review.r
 ---
 <section class="shoot-review gs-wrap" id="photoshoot-review" aria-labelledby="photoshoot-review-title">
   <header class="shoot-review__heading">
-    <span class="gs-eyebrow">After the last frame</span>
     <h2 id="photoshoot-review-title">In their <em>own words.</em></h2>
     {example && <p class="shoot-review__example">Review example — {review.author}’s photoshoot in {location}.</p>}
   </header>
@@ -37,7 +36,7 @@ if (review.rating !== undefined && (!Number.isInteger(review.rating) || review.r
       <span class="shoot-review__mark" aria-hidden="true">“</span>
       {review.paragraphs.map((paragraph, index) => <p class:list={{ 'shoot-review__lead': index === 0 }}>{paragraph}</p>)}
       {review.original && <div class="shoot-review__original">
-        <span class="gs-eyebrow">Original review</span>
+        <span class="gs-small-index">Original review</span>
         <div lang={review.original.lang}>{review.original.paragraphs.map(paragraph => <p>{paragraph}</p>)}</div>
       </div>}
     </blockquote>
@@ -72,7 +71,7 @@ if (review.rating !== undefined && (!Number.isInteger(review.rating) || review.r
   .shoot-review__quote p.shoot-review__lead { font: 25px/1.65 var(--font-display); letter-spacing: -.025em; color: var(--gs-ink); margin-bottom: 28px; }
   .shoot-review__quote p:last-child { margin-bottom: 0; }
   .shoot-review__original { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--gs-line); }
-  .shoot-review__original .gs-eyebrow { display: block; margin-bottom: 16px; }
+  .shoot-review__original .gs-small-index { display: block; margin-bottom: 16px; }
   @media (max-width: 900px) {
     .shoot-review__layout { grid-template-columns: minmax(155px, 1fr) minmax(0, 2.3fr); gap: 6%; }
     .shoot-review__quote p.shoot-review__lead { font-size: 22px; }

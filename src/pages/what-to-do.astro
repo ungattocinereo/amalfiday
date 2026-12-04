@@ -22,7 +22,6 @@ type Pick = {
 
 type Group = {
   id: string
-  kicker: string
   title: string
   accent: string
   intro: string
@@ -32,7 +31,6 @@ type Group = {
 const groups: Group[] = [
   {
     id: 'atrani-amalfi',
-    kicker: 'Start here',
     title: 'Atrani and',
     accent: 'Amalfi',
     intro:
@@ -69,7 +67,6 @@ const groups: Group[] = [
   },
   {
     id: 'ravello',
-    kicker: 'Above the sea',
     title: 'Ravello and',
     accent: 'its gardens',
     intro:
@@ -89,7 +86,6 @@ const groups: Group[] = [
   },
   {
     id: 'positano-west',
-    kicker: 'West of Amalfi',
     title: 'Positano and',
     accent: 'the cliffs',
     intro:
@@ -129,7 +125,6 @@ const groups: Group[] = [
   },
   {
     id: 'east-mountains',
-    kicker: 'East and inland',
     title: 'Food, wine and',
     accent: 'mountains',
     intro:
@@ -159,7 +154,6 @@ const groups: Group[] = [
   },
   {
     id: 'water',
-    kicker: 'From the sea',
     title: 'Boats and',
     accent: 'beaches',
     intro:
@@ -327,7 +321,6 @@ const jsonLd = [
     <div class="wtd-hero__veil hero-shade" aria-hidden="true"></div>
     <div class="container wtd-hero__content hero-content hero-container">
       <div class="wtd-hero__copy">
-        <span class="badge wtd-hero__badge"><i class="ph ph-compass" aria-hidden="true"></i> Local picks</span>
         <h1>
           What to do on the <span class="accent-italic">Amalfi Coast</span>
         </h1>
@@ -342,7 +335,6 @@ const jsonLd = [
         </nav>
       </div>
       <aside class="wtd-hero__aside">
-        <div class="wtd-eyebrow">Author note</div>
         <p>
           I live in Atrani, photograph couples and travellers along the coast, and host guests in
           our apartments. These are the places I keep recommending.
@@ -358,7 +350,6 @@ const jsonLd = [
   <div class="quick-answer" role="region" aria-labelledby="quick-answer-title">
     <div class="container">
       <div class="quick-answer__box">
-        <div class="wtd-eyebrow">Quick answer</div>
         <h2 class="quick-answer__title" id="quick-answer-title">What should I do on the Amalfi Coast?</h2>
         <p>
           Base yourself in Amalfi or Atrani and give the coast three or four days. Spend one on the
@@ -379,7 +370,6 @@ const jsonLd = [
       <div class="container">
         <div class="section__header">
           <div>
-            <div class="wtd-eyebrow">{group.kicker}</div>
             <h2 id={`${group.id}-title`}>
               {group.title} <span class="accent-italic">{group.accent}</span>
             </h2>
@@ -420,7 +410,6 @@ const jsonLd = [
   <section class="section wtd-logistics">
     <div class="container">
       <div class="wtd-summary">
-        <div class="wtd-eyebrow">Getting around</div>
         <h2>
           Plan the <span class="accent-italic">moves</span> first
         </h2>

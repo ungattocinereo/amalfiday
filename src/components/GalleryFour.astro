@@ -33,14 +33,13 @@ const { images, number = 4, name, location, eyebrow = '04 / The whole picture', 
   </div>
   <div class="gs-immersive__veil" aria-hidden="true"></div>
   <div class="gs-immersive__top">
-    <span class="gs-eyebrow">{name} <span>/ {location}, Italy</span></span>
+    <span class="gs-small-index">{name} <span>/ {location}, Italy</span></span>
     <a class="gs-icon" data-immersive-open data-open-photo={images[0].index} href={images[0].original} aria-label="Open photograph 1 in full">
       <i class="ph ph-arrows-out" aria-hidden="true"></i>
     </a>
   </div>
   <div class="gs-immersive__overlay">
     <div class="gs-immersive__story">
-      <span class="gs-eyebrow">{eyebrow}</span>
       <h2 id={`gs-title-${number}`}>{heading.lead}<br /> <em>{heading.accent}</em>{heading.tail && ` ${heading.tail}`}</h2>
       <p data-immersive-caption>{images[0].alt}</p>
     </div>
