@@ -270,7 +270,7 @@ const whatsappHref = whatsappDigits.length >= 6 ? `https://wa.me/${whatsappDigit
   .mm [data-i], .mc.is-open [data-r] { animation-fill-mode: both; }
   .mm.is-visible [data-i] { animation: mm-in 300ms cubic-bezier(0.215, 0.61, 0.355, 1) both; animation-delay: calc(var(--i, 0) * 33ms + 40ms); }
   .mc.is-open [data-r] { animation: mm-in 300ms cubic-bezier(0.215, 0.61, 0.355, 1) both; animation-delay: calc(var(--i, 0) * 33ms + 60ms); }
-  @keyframes mm-in { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
+  @keyframes mm-in { from { opacity: 0; transform: translateY(8px); } }
   @keyframes mm-fade { from { opacity: 0; } }
 
   .eyebrow { display: block; font: 500 10px/1.6 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--pop-muted, #6b6b6b); }

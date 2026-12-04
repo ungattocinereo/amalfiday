@@ -137,6 +137,7 @@ const navThumb = {
   couple: '/nav/couple-thumb.webp',
   solo: '/nav/solo-thumb.webp',
   family: '/nav/family-thumb.webp',
+  proposal: '/photoshootings/optimized/jassi-conca-proposal/cnr0124-thumb.webp',
 }
 
 // Menu order, short labels and photos of the units that take direct bookings.
@@ -185,7 +186,7 @@ export const navigation: NavigationItem[] = [
             { label: 'Solo portrait', note: 'Golden hour, just you', href: '/photoshootings/solo-photoshoot/', image: navThumb.solo },
             { label: 'Couples', note: 'Walks, terraces, sunsets', href: '/photoshootings/couple-photoshoot/', image: navThumb.couple },
             { label: 'Family', note: 'Relaxed, kids welcome', href: '/photoshootings/family-photoshoot/', image: navThumb.family },
-            { label: 'Proposal', note: 'We keep the secret', href: '/photoshootings/proposal-photographer/', icon: 'ph-diamond' },
+            { label: 'Proposal', note: 'We keep the secret', href: '/photoshootings/proposal-photographer/', image: navThumb.proposal },
           ],
         },
         {

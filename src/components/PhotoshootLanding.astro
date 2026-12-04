@@ -104,9 +104,9 @@ const jsonLd = [
 ---
 
 <BaseLayout title={page.title} description={page.description} url={url} image={hero.src} imageAlt={hero.alt} jsonLd={jsonLd}>
-  <section class="lp-hero hero--dark" style={`--hero-focal:${hero.focal};--hero-mobile-focal:${hero.mobileFocal}`}>
+  <section class="lp-hero hero--dark" data-mobile-heading={hero.mobile?.headingPosition} style={`--hero-focal:${hero.focal};--hero-mobile-focal:${hero.mobileFocal}`}>
     <picture>
-      {hero.mobile && <source media="(max-width: 768px)" srcset={hero.mobile.srcset} sizes="100vw" width={hero.mobile.width} height={hero.mobile.height} />}
+      {hero.mobile && <source media="(max-width: 900px) and (orientation: portrait)" srcset={hero.mobile.srcset} sizes="100vw" width={hero.mobile.width} height={hero.mobile.height} />}
       <img class="lp-hero__image" src={hero.src} srcset={hero.srcset} sizes="100vw" width={hero.width} height={hero.height} alt={hero.alt} fetchpriority="high" loading="eager" />
     </picture>
     <div class="lp-hero__vignette hero-shade" aria-hidden="true"></div>
@@ -290,8 +290,8 @@ const jsonLd = [
   /* Hero: the hub's cinematic hero with a single still photograph. */
   .lp-hero {
     position: relative;
-    min-height: 82vh;
-    min-height: 82svh;
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: flex-end;
     padding-top: calc(var(--header-space) + 1.5rem);
@@ -677,9 +677,15 @@ const jsonLd = [
     .lp-answer__grid { grid-template-columns: minmax(0, 1fr); }
   }
 
-  @media (max-width: 768px) {
-    .lp-hero { min-height: 78svh; }
+  @media (max-width: 900px) and (orientation: portrait) {
     .lp-hero__image { object-position: var(--hero-mobile-focal); }
+    .lp-hero[data-mobile-heading='top'] { align-items: flex-start; }
+    .lp-hero[data-mobile-heading='top'] .hero-shade {
+      background: linear-gradient(to bottom, #0009, #0008 33%, transparent 65%);
+    }
+  }
+
+  @media (max-width: 768px) {
     .lp-hero__title { font-size: clamp(2.1rem, 10vw, 3.6rem); }
     .lp-hero__title--long { font-size: clamp(1.7rem, 8vw, 2.9rem); }
     .lp-hero__lead { font-size: 0.95rem; margin-top: 1rem; }

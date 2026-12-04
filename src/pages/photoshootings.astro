@@ -1295,7 +1295,7 @@ const hubJsonLd = [
   .xp-hero {
     position: relative;
     min-height: 100vh;
-    min-height: 100svh;
+    min-height: 100dvh;
     display: flex;
     align-items: flex-end;
     padding-top: calc(var(--header-space) + 1.5rem);
@@ -1576,10 +1576,6 @@ const hubJsonLd = [
   }
 
   @media (max-width: 768px) {
-    .xp-hero {
-      padding-top: max(24rem, 45svh);
-    }
-
     .xp-hero__slide img {
       object-position: var(--hero-mobile-focal);
     }
@@ -1629,10 +1625,10 @@ const hubJsonLd = [
     }
   }
 
-  @media (min-width: 769px) and (max-height: 600px) {
-    .xp-hero {
-      padding-top: 24rem;
-    }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .xp-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(10rem, 32%); gap: 1rem; }
+    .xp-hero__title { font-size: clamp(2rem, 5vw, 3rem); }
+    .xp-hero__lead, .xp-hero__actions { margin-top: 0.6rem; }
   }
 
   /* ── Category header ── */

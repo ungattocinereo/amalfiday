@@ -110,7 +110,7 @@ export const landingHero = (page: LandingPage) => {
   const { hero } = story
   const mobileFrame = story.mobileHero && story.frames.find(frame => frame.id === story.mobileHero?.frameId)
   const mobile = story.mobileHero && mobileFrame
-    ? { src: mobileFrame.src, srcset: mobileFrame.srcset, width: mobileFrame.width, height: mobileFrame.height, focal: story.mobileHero.focal }
+    ? { src: mobileFrame.src, srcset: mobileFrame.srcset, width: mobileFrame.width, height: mobileFrame.height, focal: story.mobileHero.focal, headingPosition: story.mobileHero.headingPosition }
     : undefined
   return { src: hero.src, srcset: hero.srcset, width: hero.width, height: hero.height, focal: hero.focal, mobileFocal: mobile?.focal || hero.mobileFocal || hero.focal, mobile, alt: page.hero.alt }
 }

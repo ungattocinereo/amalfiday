@@ -230,7 +230,7 @@ const blank = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
   /* Stagger on first open. */
   .nm-panel [data-i] { transition: opacity .3s cubic-bezier(.215,.61,.355,1), transform .3s cubic-bezier(.215,.61,.355,1), filter .3s, background .16s; }
   .nm-panel.is-stagger [data-i] { animation: nm-row .3s cubic-bezier(.215,.61,.355,1) both; animation-delay: calc(var(--i) * 33ms); }
-  @keyframes nm-row { from { opacity: 0; transform: translateX(8px); filter: blur(4px); } }
+  @keyframes nm-row { from { opacity: 0; transform: translateX(8px); } }
 
   .nm-panel--photo { width: 760px; display: grid; grid-template-columns: 260px 1fr 190px; gap: 6px; }
   .nm-panel--stay { width: 640px; display: grid; grid-template-columns: 290px 1fr; gap: 6px; }

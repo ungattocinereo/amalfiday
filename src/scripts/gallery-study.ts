@@ -28,7 +28,6 @@ if (root) {
     pauseButton.setAttribute('aria-pressed', String(paused))
     pauseButton.setAttribute('aria-label', paused ? 'Play cover animation' : 'Pause cover animation')
     pauseButton.innerHTML = `<i class="ph ph-${paused ? 'play' : 'pause'}" aria-hidden="true"></i>`
-    if (paused) hero.style.setProperty('--hero-drift', '0px')
   })
   new IntersectionObserver(entries => {
     hero.classList.toggle('is-paused', paused || !entries[0].isIntersecting)
@@ -236,7 +235,6 @@ if (root) {
     raf = 0
     controllers.forEach(controller => controller.onPageScroll())
     updateHeaderContrast()
-    if (!reduced.matches && !paused && hero.getBoundingClientRect().bottom > 0) hero.style.setProperty('--hero-drift', `${Math.min(window.scrollY * .12, 90)}px`)
   }
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick) }, { passive: true })
   const refresh = () => { controllers.forEach(controller => controller.measure()); tick() }
