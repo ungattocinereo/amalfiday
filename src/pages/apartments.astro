@@ -164,14 +164,13 @@ const stats = [
 ]
 
 const heroSlides = [
-  { image: 'sea-balcony', label: 'Sea view', alt: 'Morning light through an open balcony door overlooking the sea and mountains' },
-  { image: 'villa-susy', label: 'Villa Susy', alt: 'Villa Susy’s arched façade above the sea, with terraced hillsides behind it' },
-  { image: 'atrani-at-dusk', label: 'Atrani', alt: 'Atrani’s church and coastal houses at dusk' },
-  { image: 'painted-headboards', label: 'Interiors', alt: 'Double bedroom with painted headboards and a tall window' },
-  { image: 'orange-bedroom', label: 'Orange room', alt: 'Bedroom with an orange bedspread and lace balcony curtains' },
-  { image: 'rooftops', label: 'Rooftops', alt: 'Whitewashed houses and green shutters above the streets of Atrani' },
-  { image: 'green-shutters', label: 'Balcony', alt: 'Bedroom opening onto a balcony with green shutters' },
-  { image: 'sunlit-bedroom', label: 'Sunlight', alt: 'Sunlight through lace curtains beside a bed and writing desk' },
+  { image: 'sea-balcony', label: 'Sea breeze', alt: 'Morning light through an open balcony door overlooking the sea and mountains' },
+  { image: 'villa-susy', label: 'Serenity', alt: 'Villa Susy’s arched façade above the sea, with terraced hillsides behind it' },
+  { image: 'atrani-at-dusk', label: 'Evening glow', alt: 'Atrani’s church and coastal houses at dusk' },
+  { image: 'painted-headboards', label: 'Comfort', alt: 'Double bedroom with painted headboards and a tall window' },
+  { image: 'orange-bedroom', label: 'Warmth', alt: 'Bedroom with an orange bedspread and lace balcony curtains' },
+  { image: 'green-shutters', label: 'Fresh air', alt: 'Bedroom opening onto a balcony with green shutters' },
+  { image: 'sunlit-bedroom', label: 'Soft light', alt: 'Sunlight through lace curtains beside a bed and writing desk' },
 ]
 
 const heroTags = [
@@ -241,9 +240,8 @@ const testimonials = [
       <div class="container hero-container">
         <div class="apt-hero__grid">
           <div class="apt-hero__copy">
-            <span class="apt-hero__eyebrow">CristallPont Amalfi Day · Atrani</span>
             <h1 class="apt-hero__title">
-              Apartments, rooms<br /><span class="apt-hero__title-accent">& villa</span>
+              Apartments, <span class="apt-hero__title-line">rooms <span class="apt-hero__title-accent">&amp; villa</span></span>
             </h1>
             <p class="apt-hero__lead">
               Most of our stays sit in the heart of Atrani — a 2-minute walk to the main square and the beach. Fifteen years of hosting and 2000+ positive reviews.
@@ -648,19 +646,6 @@ const testimonials = [
     align-items: end;
   }
 
-  .apt-hero__eyebrow {
-    display: inline-block;
-    font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.25em;
-    font-size: 0.65rem;
-    color: rgba(255, 255, 255, 0.85);
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
-    margin-bottom: 1rem;
-    opacity: 0;
-    animation: apt-fade-up 0.7s 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
   .apt-hero__title {
     font-size: clamp(2.8rem, 6.5vw, 5.5rem);
     line-height: 1;
@@ -668,6 +653,11 @@ const testimonials = [
     margin: 0;
     opacity: 0;
     animation: apt-fade-up 0.8s 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .apt-hero__title-line {
+    display: block;
+    white-space: nowrap;
   }
 
   .apt-hero__title-accent {
