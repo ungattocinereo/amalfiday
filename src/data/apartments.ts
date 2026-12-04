@@ -32,7 +32,7 @@ export type Apartment = {
   galleryStyle?: 'scroll' | 'cycle'
   bookingLinks: ApartmentBookingLinks
   ical: ApartmentIcal
-  direct?: { maxGuests: number }
+  direct?: { maxGuests: number; minNights: number }
 }
 
 export type ApartmentSection = {
@@ -378,7 +378,7 @@ const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
 // Pure: returns a new item carrying `direct` when its id is in the registry.
 function withDirect(item: Apartment): Apartment {
   const unit = getDirectUnit(item.id)
-  return unit ? { ...item, direct: { maxGuests: unit.maxGuests } } : item
+  return unit ? { ...item, direct: { maxGuests: unit.maxGuests, minNights: unit.minNights } } : item
 }
 
 export const APARTMENT_SECTIONS: ApartmentSection[] = RAW_APARTMENT_SECTIONS.map((section) => ({

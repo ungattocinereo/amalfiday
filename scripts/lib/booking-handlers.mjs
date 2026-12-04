@@ -7,7 +7,6 @@ import { quoteStay, romeToday, addDays } from './booking-quote.mjs'
 import { loadNights } from './hostex-read.mjs'
 import { createRateLimiter, clientIp } from './rate-limit.mjs'
 
-const MIN_STAY_NIGHTS = 2
 const HORIZON_DAYS = 365
 const MAX_STAY_NIGHTS = 30
 const DEFAULT_DISCOUNT_PCT = 10
@@ -95,15 +94,16 @@ export async function handleCalendar({
     for (const id of DIRECT_UNIT_IDS) {
       const nights = nightsByUnit?.[id]
       if (!Array.isArray(nights)) throw new Error(`No nights returned for ${id}`)
+      const unit = getDirectUnit(id)
       units[id] = {
-        maxGuests: getDirectUnit(id).maxGuests,
+        maxGuests: unit.maxGuests,
         nights: nights.map((n) => {
           const bookable = n.bookable === true && Number.isInteger(n.priceCents) && n.priceCents > 0
           const night = {
             d: n.date,
             b: bookable ? 1 : 0,
             p: bookable ? n.priceCents : null,
-            m: Math.max(MIN_STAY_NIGHTS, Number.isInteger(n.minStay) ? n.minStay : 0),
+            m: Math.max(unit.minNights, Number.isInteger(n.minStay) ? n.minStay : 0),
           }
           // Restrictions quoteStay refuses on: arrival on this day / departure on this day.
           if (n.closedOnArrival === true) night.a = 1
@@ -160,7 +160,7 @@ export async function handleQuote({
     if (!Array.isArray(nights)) throw new Error(`No nights returned for ${unitId}`)
 
     const pct = discountPct(env)
-    const result = quoteStay({ nights, checkIn, checkOut, guests, maxGuests: unit.maxGuests, discountPct: pct, today })
+    const result = quoteStay({ nights, checkIn, checkOut, guests, maxGuests: unit.maxGuests, minNights: unit.minNights, discountPct: pct, today })
     return reply(200, { unit: unitId, checkIn, checkOut, guests, ...result, ...(result.ok ? { discountPct: pct } : {}) })
   } catch (error) {
     return unavailable(error)

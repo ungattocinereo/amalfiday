@@ -34,7 +34,7 @@ export function addDays(date, n) {
 
 const refuse = (reason, extra) => ({ ok: false, reason, ...extra })
 
-export function quoteStay({ nights, checkIn, checkOut, guests, maxGuests, discountPct, today }) {
+export function quoteStay({ nights, checkIn, checkOut, guests, maxGuests, minNights = MIN_STAY_NIGHTS, discountPct, today }) {
   // Caller bugs, not guest input: never quote a NaN or negative total.
   if (!Number.isInteger(discountPct) || discountPct < 0 || discountPct > 100) {
     throw new RangeError(`Invalid discountPct: ${discountPct}`)
@@ -53,7 +53,7 @@ export function quoteStay({ nights, checkIn, checkOut, guests, maxGuests, discou
   const arrival = byDate.get(checkIn)
 
   const arrivalMinStay = Number.isInteger(arrival?.minStay) ? arrival.minStay : 0
-  const minStay = Math.max(MIN_STAY_NIGHTS, arrivalMinStay)
+  const minStay = Math.max(minNights, arrivalMinStay)
   if (stayNights < minStay) return refuse('min_stay', { minStay })
 
   if (arrival?.closedOnArrival) return refuse('closed_arrival')

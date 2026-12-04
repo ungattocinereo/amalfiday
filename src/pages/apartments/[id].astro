@@ -69,7 +69,7 @@ const facts = [
   ...(apartment.facts ?? []),
   ...(isDirect
     ? [
-        { label: 'Minimum stay', value: '2 nights' },
+        { label: 'Minimum stay', value: `${apartment.direct?.minNights} nights` },
         { label: 'Check-in / out', value: 'From 14:00 / by 10:00' },
       ]
     : []),

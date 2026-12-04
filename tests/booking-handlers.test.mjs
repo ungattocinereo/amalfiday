@@ -75,7 +75,7 @@ test('calendar: five units in order, discount 10, pre-discount price', async () 
   assert.deepEqual(dec20, { d: '2026-12-20', b: 1, p: 8300, m: 2 })
   assert.deepEqual(orange.nights[0], { d: '2026-11-17', b: 0, p: null, m: 2 })
   assert.equal(r.body.units.solo.maxGuests, 1)
-  assert.ok(r.body.units.awesome.nights.every((n) => n.b === 0 && n.p === null))
+  assert.ok(r.body.units.awesome.nights.every((n) => n.b === 0 && n.p === null && n.m === 3))
   assert.equal(r.body.units.central, undefined)
 })
 
@@ -176,6 +176,14 @@ test('quote: bad parameters are 400 without calling Hostex', async () => {
   }
   const thirty = await quote({ ...ORANGE, from: '2026-12-01', to: '2026-12-31' })
   assert.equal(thirty.status, 200)
+})
+
+test('quote: Awesome requires at least three nights even when the channel allows one', async () => {
+  const short = await quote({ ...ORANGE, unit: 'awesome' })
+  assert.equal(short.body.reason, 'min_stay')
+  assert.equal(short.body.minStay, 3)
+  const three = await quote({ ...ORANGE, unit: 'awesome', to: '2026-12-23' })
+  assert.equal(three.body.reason, 'unavailable')
 })
 
 test('quote: too many guests is a 200 refusal from quoteStay', async () => {
