@@ -38,11 +38,14 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
             <span class="sd-card__body">
               <span class="sd-card__details">
                 <strong>{apartment.name}</strong>
-                <span>{apartment.typeLabel}{apartment.direct && ` · ${apartment.direct.maxGuests === 1 ? '1 guest' : `up to ${apartment.direct.maxGuests} guests`}`}</span>
+                <span>{apartment.typeLabel.replace(/ with (?:a )?/, ' · ')}{apartment.direct && ` · Sleeps ${apartment.direct.maxGuests}`}</span>
               </span>
               <span class="sd-card__rate" data-stay-rate={apartment.id}>
                 <span class="sd-card__fallback">Check rates</span>
-                <span class="sd-card__price" hidden>From <b></b> <small>per night</small></span>
+                <span class="sd-card__price" hidden>
+                  <span class="sd-card__fare"><small>From</small><b></b></span>
+                  <small class="sd-card__stub"><span>per<br />night</span></small>
+                </span>
               </span>
             </span>
           </a>
@@ -89,6 +92,10 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
 </script>
 
 <style>
+  .stay-direct > .container {
+    max-width: 82rem;
+  }
+
   .stay-direct__head {
     display: flex;
     align-items: flex-end;
@@ -127,7 +134,7 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
 
   .stay-direct__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.94fr) minmax(38rem, 1.06fr);
     grid-auto-rows: 1fr;
     gap: 0.75rem 1.25rem;
     margin: 0;
@@ -142,7 +149,8 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
   .sd-card {
     container-type: inline-size;
     display: grid;
-    grid-template-columns: clamp(5.5rem, 10vw, 8.5rem) minmax(0, 1fr);
+    grid-template-columns: clamp(5.5rem, 9vw, 7.75rem) minmax(0, 1fr);
+    min-height: 6.5rem;
     height: 100%;
     overflow: hidden;
     background: var(--color-card);
@@ -205,37 +213,52 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
   }
 
   .sd-card__price:not([hidden]) {
-    display: block;
     position: relative;
-    padding: 0.4rem 0.75rem 0.45rem 1.35rem;
-    border-radius: 0.45rem;
-    clip-path: polygon(0 50%, 0.65rem 0, 100% 0, 100% 100%, 0.65rem 100%);
-    background: #c14905;
+    display: inline-flex;
+    vertical-align: middle;
+    border-radius: 7px;
+    background: #ff5900;
     color: #fff;
-    text-align: center;
-    line-height: 1.15;
+    font-weight: 700;
+    line-height: 1.05;
   }
 
-  .sd-card__price::before {
+  .sd-card__price::before,
+  .sd-card__price::after {
     content: '';
     position: absolute;
-    top: 50%;
-    left: 0.6rem;
-    width: 0.28rem;
-    height: 0.28rem;
+    right: 34px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--color-card);
-    transform: translateY(-50%);
+  }
+
+  .sd-card__price::before { top: -4px; }
+  .sd-card__price::after { bottom: -4px; }
+
+  .sd-card__fare {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    padding: 9px 10px 9px 13px;
   }
 
   .sd-card__price b {
-    font-size: 1.25rem;
+    font-size: 1.55rem;
+    letter-spacing: -0.045em;
     font-variant-numeric: tabular-nums;
   }
 
-  .sd-card__price small {
-    display: block;
-    font-size: inherit;
+  .sd-card__price small { font-size: 0.75rem; }
+
+  .sd-card__stub {
+    display: grid;
+    align-content: center;
+    width: 38px;
+    border-left: 1px dashed #fff9;
+    text-align: center;
+    line-height: 1.15;
   }
 
   .stay-direct__feature .sd-card {
@@ -247,7 +270,7 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
     padding: 1rem 1.2rem;
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 980px) {
     .stay-direct__grid {
       grid-template-columns: minmax(0, 1fr);
       grid-auto-rows: auto;
@@ -278,13 +301,41 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
     }
   }
 
-  @container (max-width: 22rem) {
+  @container (max-width: 36rem) {
     .sd-card__body {
       flex-direction: column;
       align-items: flex-start;
       justify-content: center;
-      gap: 0.4rem;
+      gap: 0.55rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .stay-direct > .container { padding-inline: 0.75rem; }
+
+    .stay-direct__grid li:not(.stay-direct__feature) .sd-card {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: 5rem auto;
     }
 
+    .stay-direct__grid li:not(.stay-direct__feature) img {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .stay-direct__grid li:not(.stay-direct__feature) .sd-card__body { display: contents; }
+
+    .stay-direct__grid li:not(.stay-direct__feature) .sd-card__details {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding: 0.65rem 0.75rem 0.8rem;
+    }
+
+    .stay-direct__grid li:not(.stay-direct__feature) .sd-card__rate {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+      padding-inline: 0.75rem;
+    }
   }
 </style>
