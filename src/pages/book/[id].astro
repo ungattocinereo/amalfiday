@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { getDirectUnit } from '../../data/direct-units.mjs'
+import BookingPanel from '../../components/BookingPanel.astro'
 import { DIRECT_APARTMENTS, apartmentPath, type Apartment } from '../../data/apartments'
 import { site } from '../../data/site'
 
@@ -13,7 +13,6 @@ const { apartment } = Astro.props as { apartment: Apartment }
 const maxGuests = apartment.direct?.maxGuests ?? 2
 const guestsText = maxGuests === 1 ? '1 guest' : `up to ${maxGuests} guests`
 
-const unit = getDirectUnit(apartment.id)!
 const pageTitle = `Book ${apartment.name} direct | Amalfi.Day`
 const pageDescription = `Book ${apartment.name} in Atrani direct with the host: live prices, a direct booking discount and clear cancellation terms, for ${guestsText}.`
 const shareImage = apartment.gallery[0]
@@ -73,27 +72,7 @@ const schema = {
         </div>
 
         <aside class="book__side">
-          <section class="book__checkout" aria-labelledby="book-direct-title">
-            <h2 id="book-direct-title">Book your stay</h2>
-            <p>{unit.minNights}-night minimum · Pay in full in euros when you book.</p>
-            <hostex-booking-widget
-              listing-id={String(unit.widgetListingId)}
-              id="eyJob3N0X2lkIjoiMTA1OTI5Iiwid2lkZ2V0X2hvc3QiOiJodHRwczovL3cuaG9zdGV4Ym9va2luZy5zaXRlIn0="
-            ></hostex-booking-widget>
-            <script is:inline>
-              const bookingUrl = new URL(location.href)
-              for (const [previous, current] of [['from', 'check_in'], ['to', 'check_out'], ['guests', 'adults']]) {
-                if (bookingUrl.searchParams.has(previous) && !bookingUrl.searchParams.has(current)) {
-                  bookingUrl.searchParams.set(current, bookingUrl.searchParams.get(previous))
-                  bookingUrl.searchParams.delete(previous)
-                }
-              }
-              if (bookingUrl.href !== location.href) history.replaceState(history.state, '', bookingUrl)
-            </script>
-            <script is:inline type="module" src="https://hostex.io/app/assets/js/hostex-widget.js?version=1796391514668"></script>
-            <p>Cancel at least 7 days before arrival for a full refund. City tax is €2.50 per guest per night, payable on arrival.</p>
-            <a href="/contact/">Ask us about this stay</a>
-          </section>
+          <BookingPanel apartment={apartment} />
         </aside>
       </div>
     </div>
@@ -232,18 +211,6 @@ const schema = {
     color: var(--color-text-muted);
   }
 
-  .book__checkout {
-    padding: clamp(1rem, 3vw, 2rem);
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-soft);
-  }
-
-  .book__checkout h2 { font-family: var(--font-display); margin: 0; }
-  .book__checkout p { color: var(--color-text-muted); line-height: 1.5; margin: .75rem 0; }
-  .book__checkout a { color: var(--color-text); text-underline-offset: .2em; }
-  .book__checkout hostex-booking-widget { display: block; max-width: 100%; }
   .book__side {
     position: sticky;
     top: calc(var(--header-space) + 1rem);

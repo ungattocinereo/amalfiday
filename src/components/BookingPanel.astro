@@ -1,25 +1,14 @@
 ---
 import type { Apartment } from '../data/apartments'
-import { BOOKING_MODE } from '../data/booking-mode.mjs'
+import { getDirectUnit } from '../data/direct-units.mjs'
 
 export interface Props {
   apartment: Apartment
 }
 
-// BOOKING_MODE (src/data/booking-mode.mjs) — 'request': the button opens the contact form
-// prefilled with the quote. Plan 2 switches it to 'instant' (online payment); add its copy here
-// and its action below.
-
-const MODES = {
-  request: {
-    label: 'Request to book',
-    helper: 'Instant online payment is coming soon. We confirm requests within a few hours.',
-  },
-} as const
-
-const copy = MODES[BOOKING_MODE as keyof typeof MODES]
 const { apartment } = Astro.props
-const maxGuests = apartment.direct?.maxGuests ?? 2
+const unit = getDirectUnit(apartment.id)!
+const maxGuests = unit.maxGuests
 const { airbnb, booking } = apartment.bookingLinks
 const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
 ---
@@ -35,11 +24,12 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
   aria-labelledby="bp-title"
   data-booking-panel
   data-unit={apartment.id}
-  data-name={apartment.name}
+  data-listing={unit.widgetListingId}
+  data-plan={unit.directRatePlanId}
   data-max-guests={maxGuests}
-  data-mode={BOOKING_MODE}
 >
-  <h2 class="bp__title" id="bp-title">Book direct</h2>
+  <h2 class="bp__title" id="bp-title">Book your stay</h2>
+  <p class="bp__muted">{unit.minNights}-night minimum · Free cancellation at least 7 days before arrival.</p>
 
   <div class="bp__fallback" data-fallback>
     <p class="bp__notice">Live prices are unavailable right now.</p>
@@ -88,8 +78,8 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
       <p class="bp__policy" data-policy></p>
     </div>
 
-    <button class="button bp__cta" type="button" data-action disabled>{copy.label}</button>
-    <p class="bp__helper">{copy.helper}</p>
+    <button class="button bp__cta" type="button" data-action disabled>Continue to payment</button>
+    <p class="bp__helper">Pay in full in euros through Hostex when you book. City tax is €2.50 per guest per night, payable on arrival.</p>
   </div>
 </section>
 
@@ -104,7 +94,6 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
     priceLines,
     policyText,
     quoteMessage,
-    requestUrl,
     quoteSummary,
     clampGuests,
     stayTooLong,
@@ -148,9 +137,7 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
 
   function init(root: HTMLElement) {
     const unitId = root.dataset.unit!
-    const name = root.dataset.name!
     const maxGuests = Number(root.dataset.maxGuests) || 2
-    const mode = root.dataset.mode as 'request'
 
     const fallback = root.querySelector<HTMLElement>('[data-fallback]')!
     const live = root.querySelector<HTMLElement>('[data-live]')!
@@ -167,11 +154,6 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
     const actionButton = root.querySelector<HTMLButtonElement>('[data-action]')!
     const backLinks = document.querySelectorAll<HTMLAnchorElement>('[data-back-link]')
     const picker = attachDatePicker({ from: fromInput, to: toInput, anchor: form })
-
-    // One entry per BOOKING_MODE: what the button does with a bookable quote.
-    const ACTIONS: Record<'request', (quote: Quote) => void> = {
-      request: (quote) => location.assign(requestUrl(name, quote)),
-    }
 
     let calendar: Calendar | null = null
     let current: Quote | null = null
@@ -281,7 +263,7 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
         row(lines.total.label, lines.total.amount, 'bp__row bp__row--total'),
       )
       tax.replaceChildren(el('span', lines.cityTax.label), el('span', lines.cityTax.amount, 'bp__amount'))
-      policy.textContent = policyText(quote, mode)
+      policy.textContent = policyText(quote)
       price.hidden = false
       setStatus(quoteSummary(quote), 'sr')
       setBookable(quote)
@@ -294,7 +276,7 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
       const unit = calendar?.units[unitId]
       if (unit) {
         const s = unitState(unit, { guests: p.guests ?? 2, discountPct: calendar!.discountPct })
-        if (!s.nextWindow) return 'Opening dates are coming soon.'
+        if (!s.nextWindow) return 'No dates are available in the current calendar.'
         return `Choose your dates to see the price. Open ${formatRange(s.nextWindow.from, s.nextWindow.to)}.`
       }
       return 'Choose your dates to see the price.'
@@ -374,7 +356,17 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
     form.addEventListener('submit', (event) => event.preventDefault())
 
     actionButton.addEventListener('click', () => {
-      if (current && !actionButton.disabled) ACTIONS[mode](current)
+      if (!current || actionButton.disabled) return
+      const listing = root.dataset.listing!
+      const checkout = new URL(`https://w.hostexbooking.site/book/${listing}`)
+      checkout.search = new URLSearchParams({
+        check_in: current.checkIn, check_out: current.checkOut,
+        listing_id: listing, rate_plan_id: root.dataset.plan!,
+        host_id: '105929', site_type: '1', lang: 'en',
+        adults: String(current.guests), children: '0', infants: '0', pets: '0',
+        origin: encodeURIComponent(location.href),
+      }).toString()
+      location.assign(checkout.href)
     })
 
     fallback.hidden = true

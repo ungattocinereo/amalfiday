@@ -142,11 +142,11 @@ export function parseQuery(search, bounds) {
   const params = new URLSearchParams(search || '')
   const inBounds = (d) => !bounds || (d >= bounds.today && d <= bounds.horizon)
   const out = {}
-  const from = params.get('from')
-  const to = params.get('to')
+  const from = params.get('from') ?? params.get('check_in')
+  const to = params.get('to') ?? params.get('check_out')
   if (isIsoDate(from) && inBounds(from)) out.from = from
   if (isIsoDate(to) && inBounds(to) && (!out.from || to > out.from)) out.to = to
-  const guests = params.get('guests')
+  const guests = params.get('guests') ?? params.get('adults')
   if (guests === '1' || guests === '2') out.guests = Number(guests)
   return out
 }
