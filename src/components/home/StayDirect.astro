@@ -36,9 +36,14 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
               />
             )}
             <span class="sd-card__body">
-              <strong>{apartment.name}</strong>
-              <span>{apartment.typeLabel}{apartment.direct && ` · ${apartment.direct.maxGuests === 1 ? '1 guest' : `up to ${apartment.direct.maxGuests} guests`}`}</span>
-              <span class="sd-card__link">View &amp; book <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+              <span class="sd-card__details">
+                <strong>{apartment.name}</strong>
+                <span>{apartment.typeLabel}{apartment.direct && ` · ${apartment.direct.maxGuests === 1 ? '1 guest' : `up to ${apartment.direct.maxGuests} guests`}`}</span>
+              </span>
+              <span class="sd-card__rate" data-stay-rate={apartment.id}>
+                <span class="sd-card__fallback">Check rates</span>
+                <span class="sd-card__price" hidden>From <b></b> <small>per night</small></span>
+              </span>
             </span>
           </a>
         </li>
@@ -46,6 +51,42 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
     </ul>
   </div>
 </section>
+
+<script>
+  import { formatEuro, startingRateCents } from '../../scripts/direct-booking-client.mjs'
+
+  async function showRates(section: HTMLElement) {
+    try {
+      const response = await fetch('/api/booking/calendar', { headers: { accept: 'application/json' } })
+      if (!response.ok) return
+      const { units, discountPct } = await response.json()
+      if (!units || !Number.isFinite(discountPct)) return
+
+      for (const rate of section.querySelectorAll<HTMLElement>('[data-stay-rate]')) {
+        const nights = units[rate.dataset.stayRate!]?.nights
+        if (!Array.isArray(nights)) continue
+        const cents = startingRateCents(nights, discountPct)
+        if (cents === undefined || cents <= 0) continue
+        const price = rate.querySelector<HTMLElement>('.sd-card__price')!
+        price.querySelector('b')!.textContent = formatEuro(cents)
+        rate.querySelector<HTMLElement>('.sd-card__fallback')!.hidden = true
+        price.hidden = false
+      }
+    } catch {
+      // The booking links remain available if the live calendar is offline.
+    }
+  }
+
+  const section = document.getElementById('stay-direct')
+  if (section) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      void showRates(section)
+    }, { rootMargin: '600px' })
+    observer.observe(section)
+  }
+</script>
 
 <style>
   .stay-direct__head {
@@ -99,6 +140,7 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
   }
 
   .sd-card {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: clamp(5.5rem, 10vw, 8.5rem) minmax(0, 1fr);
     height: 100%;
@@ -133,27 +175,45 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
 
   .sd-card__body {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     padding: 0.7rem 0.9rem;
   }
 
-  .sd-card__body strong {
+  .sd-card__details {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .sd-card__details strong {
     font-family: var(--font-display);
     font-size: 1.15rem;
   }
 
-  .sd-card__body > span:not(.sd-card__link) {
+  .sd-card__details > span {
     font-size: 0.88rem;
     color: var(--color-text-muted);
   }
 
-  .sd-card__link {
-    margin-top: 0.15rem;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--color-accent);
+  .sd-card__rate {
+    flex: none;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+  }
+
+  .sd-card__price b {
+    color: var(--color-text);
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sd-card__price small {
+    display: block;
+    font-size: inherit;
   }
 
   .stay-direct__feature .sd-card {
@@ -194,5 +254,17 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
     .stay-direct__cta {
       justify-content: center;
     }
+  }
+
+  @container (max-width: 22rem) {
+    .sd-card__body {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .sd-card__rate { text-align: left; }
+    .sd-card__price small { display: inline; }
   }
 </style>

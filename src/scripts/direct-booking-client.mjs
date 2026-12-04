@@ -38,6 +38,11 @@ export function discounted(fullCents, discountPct) {
 
 const isOpen = (night) => night && night.b === 1
 
+export function startingRateCents(nights, discountPct) {
+  const prices = nights.filter(n => isOpen(n) && Number.isInteger(n.p) && n.p > 0).map(n => n.p)
+  return prices.length ? discounted(Math.min(...prices), discountPct) : undefined
+}
+
 // Runs of consecutive open nights; `to` is the last open night (inclusive).
 export function openWindows(nights) {
   const windows = []
@@ -59,10 +64,9 @@ export function openWindows(nights) {
 
 export function unitState(unit, { from, to, guests, discountPct }) {
   if (!from || !to) {
-    const prices = unit.nights.filter((n) => isOpen(n) && typeof n.p === 'number').map((n) => n.p)
     return {
       state: 'idle',
-      fromCents: prices.length ? discounted(Math.min(...prices), discountPct) : undefined,
+      fromCents: startingRateCents(unit.nights, discountPct),
       nextWindow: openWindows(unit.nights)[0],
     }
   }
