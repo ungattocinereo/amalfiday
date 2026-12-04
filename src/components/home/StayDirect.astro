@@ -7,8 +7,6 @@ const apartments = [...DIRECT_APARTMENTS].sort((a, b) => {
   const rank = (id: string) => (ORDER.indexOf(id) + 1 || ORDER.length + 1)
   return rank(a.id) - rank(b.id)
 })
-
-const roomCount = apartments.filter(apartment => apartment.kind === 'room').length
 ---
 
 <section class="section stay-direct" id="stay-direct" aria-labelledby="stay-direct-title">
@@ -21,32 +19,32 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
       <a class="button stay-direct__cta" href="/apartments/#direct">Check your dates <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
     </div>
 
-    <ul class="stay-direct__grid" style={`--room-count: ${roomCount}`}>
+    <ul class="stay-direct__grid">
       {apartments.map((apartment) => (
         <li class:list={[{ 'stay-direct__feature': apartment.kind === 'apartment' }]}>
           <a class="sd-card" href={`/book/${apartment.id}/`}>
-            {apartment.gallery[0] && (
-              <img
-                src={apartment.gallery[0]}
-                alt={apartment.coverAlt ?? `${apartment.name} in Atrani — interior photo`}
-                width="640"
-                height="480"
-                loading="lazy"
-                decoding="async"
-              />
-            )}
-            <span class="sd-card__body">
-              <span class="sd-card__details">
-                <strong>{apartment.name}</strong>
-                <span>{apartment.typeLabel.replace(/ with (?:a )?/, ' · ')}{apartment.direct && ` · Sleeps ${apartment.direct.maxGuests}`}</span>
-              </span>
+            <span class="sd-card__photo">
+              {apartment.gallery[0] && (
+                <img
+                  src={apartment.gallery[0]}
+                  alt={apartment.coverAlt ?? `${apartment.name} in Atrani — interior photo`}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
               <span class="sd-card__rate" data-stay-rate={apartment.id}>
                 <span class="sd-card__fallback">Check rates</span>
                 <span class="sd-card__price" hidden>
                   <span class="sd-card__fare"><small>From</small><b></b></span>
-                  <small class="sd-card__stub"><span>per<br /> night</span></small>
+                  <small class="sd-card__stub">per<br /> night</small>
                 </span>
               </span>
+            </span>
+            <span class="sd-card__details">
+              <strong>{apartment.name}</strong>
+              <span>{apartment.typeLabel.replace(/ with (?:a )?/, ' · ')}{apartment.direct && ` · Sleeps ${apartment.direct.maxGuests}`}</span>
             </span>
           </a>
         </li>
@@ -104,16 +102,6 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
     margin-bottom: 2.5rem;
   }
 
-  .stay-direct__eyebrow {
-    display: block;
-    margin-bottom: 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
   .stay-direct h2 {
     margin: 0;
     font-size: clamp(2rem, 3vw, 3rem);
@@ -134,23 +122,25 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
 
   .stay-direct__grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.94fr) minmax(38rem, 1.06fr);
-    grid-auto-rows: 1fr;
-    gap: 0.75rem 1.25rem;
-    margin: 0;
+    grid-template-columns: repeat(36, minmax(0, 1fr));
+    gap: 1.4rem 0;
+    margin: 0 -0.55rem;
     padding: 0;
     list-style: none;
   }
 
-  .stay-direct__feature {
-    grid-row: span var(--room-count);
+  .stay-direct__grid > li {
+    grid-column: span 12;
+    margin-inline: 0.55rem;
+    min-width: 0;
   }
 
+  .stay-direct__grid > li:nth-child(-n+3) { grid-column: span 11; }
+  .stay-direct__grid > li.stay-direct__feature { grid-column: span 14; }
+
   .sd-card {
-    container-type: inline-size;
-    display: grid;
-    grid-template-columns: clamp(5.5rem, 9vw, 7.75rem) minmax(0, 1fr);
-    min-height: 6.5rem;
+    display: flex;
+    flex-direction: column;
     height: 100%;
     overflow: hidden;
     background: var(--color-card);
@@ -172,27 +162,25 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
     outline-offset: 4px;
   }
 
-  .sd-card img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    object-fit: cover;
+  .sd-card__photo {
+    position: relative;
+    height: clamp(11.25rem, 16vw, 15rem);
     background: var(--color-surface);
   }
 
-  .sd-card__body {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.7rem 0.9rem;
+  .sd-card img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .sd-card__details {
     display: grid;
     gap: 0.25rem;
-    min-width: 0;
+    padding: 0.8rem 1rem;
   }
 
   .sd-card__details strong {
@@ -206,36 +194,35 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
   }
 
   .sd-card__rate {
-    flex: none;
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
     white-space: nowrap;
-    color: var(--color-text-muted);
+    color: #fff;
     font-size: 0.78rem;
+    filter: drop-shadow(0 1px 3px #0003);
+  }
+
+  .sd-card__fallback:not([hidden]) {
+    display: block;
+    border-radius: 7px;
+    background: #ff5900;
+    padding: 0.5rem 0.75rem;
+    font-weight: 700;
   }
 
   .sd-card__price:not([hidden]) {
-    position: relative;
-    display: inline-flex;
-    vertical-align: middle;
-    border-radius: 7px;
+    --stub-width: 2.6rem;
+    display: flex;
+    border-radius: 8px;
     background: #ff5900;
     color: #fff;
     font-weight: 700;
     line-height: 1.05;
+    mask-image: radial-gradient(circle at calc(100% - var(--stub-width)) 0, transparent 3px, black 4px),
+      radial-gradient(circle at calc(100% - var(--stub-width)) 100%, transparent 3px, black 4px);
+    mask-composite: intersect;
   }
-
-  .sd-card__price::before,
-  .sd-card__price::after {
-    content: '';
-    position: absolute;
-    right: 34px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--color-card);
-  }
-
-  .sd-card__price::before { top: -4px; }
-  .sd-card__price::after { bottom: -4px; }
 
   .sd-card__fare {
     display: grid;
@@ -255,95 +242,19 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
   .sd-card__stub {
     display: grid;
     align-content: center;
-    width: 38px;
-    border-left: 1px dashed #fff9;
+    width: var(--stub-width);
+    border-left: 1px dashed #fffc;
     text-align: center;
     line-height: 1.15;
   }
 
-  .stay-direct__feature .sd-card {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-
-  .stay-direct__feature .sd-card__body {
-    padding: 1rem 1.2rem;
-  }
-
-  @media (max-width: 980px) {
-    .stay-direct__grid {
-      grid-template-columns: minmax(0, 1fr);
-      grid-auto-rows: auto;
-    }
-
-    .stay-direct__feature {
-      grid-row: auto;
-    }
-
-    .stay-direct__feature .sd-card {
-      grid-template-rows: auto auto;
-    }
-
-    .stay-direct__feature img {
-      height: auto;
-      aspect-ratio: 16 / 10;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .stay-direct__head {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .stay-direct__cta {
-      justify-content: center;
-    }
-  }
-
-  @container (max-width: 36rem) {
-    .sd-card__body {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 0.55rem;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .stay-direct > .container { padding-inline: 0.75rem; }
-
-    .sd-card {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto;
-    }
-
-    .sd-card img {
-      height: auto;
-      aspect-ratio: 2.55;
-      object-position: center 55%;
-    }
-
-    .sd-card .sd-card__body {
-      display: grid;
-      gap: 0.5rem;
-      padding: 0.8rem;
-      justify-content: stretch;
-    }
-
-    .sd-card__rate { justify-self: end; }
-
-    .sd-card__price:not([hidden]) {
-      align-items: baseline;
-      gap: 0.3rem;
-      padding: 0.4rem 0.65rem;
-      border-radius: 0.4rem;
-    }
-
-    .sd-card__price::before, .sd-card__price::after { content: none; }
-    .sd-card__fare { display: contents; }
-    .sd-card__price b { font-size: 1.2rem; }
-    .sd-card__stub { display: inline; width: auto; border: 0; }
-    .sd-card__stub br { display: none; }
+  @media (max-width: 750px) {
+    .stay-direct > .container { padding-inline: 0.875rem; }
+    .stay-direct__head { flex-direction: column; align-items: flex-start; gap: 0.875rem; margin-bottom: 1.25rem; }
+    .stay-direct__grid { grid-template-columns: minmax(0, 1fr); gap: 0.875rem; margin: 0; }
+    .stay-direct__grid > li:nth-child(n) { grid-column: auto; margin: 0; }
+    .sd-card__photo { height: auto; aspect-ratio: 2.45; }
+    .stay-direct__feature .sd-card__photo { aspect-ratio: 1.98; }
+    .sd-card__rate { right: 0.625rem; bottom: 0.625rem; }
   }
 </style>
