@@ -1,22 +1,15 @@
 ---
-import { DIRECT_APARTMENTS } from '../../data/apartments'
 import { BOOKING_MODE } from '../../data/booking-mode.mjs'
 
-// Best frames: rooms from the direct units plus Atrani views.
-const room = (id: string) => DIRECT_APARTMENTS.find((a) => a.id === id)
-
-type Slide = { src: string; caption: string; alt: string }
-
-const slides: Slide[] = [
-  { src: room('awesome')?.gallery[0], caption: 'Atrani at sunset', alt: 'Atrani and the cathedral bell tower at sunset, seen from the Awesome apartments' },
-  { src: room('vintage')?.gallery[0], caption: 'Vintage interior', alt: 'Double room with a balcony door and a green patterned bedspread' },
-  { src: '/apartments/3-view-from-cristall-Pont.jpg', caption: 'White houses of Atrani', alt: 'White houses and green shutters of Atrani under the cliff' },
-  { src: room('orange')?.gallery[0], caption: 'Orange room', alt: 'Double room with a yellow quilt and sheer curtains' },
-  { src: '/apartments/the-sunrise-balcony.webp', caption: 'Balcony at sunrise', alt: 'Bedroom with an open balcony door onto the sea' },
-  { src: '/apartments/aria-di-mare-for-amalfi-day-2.webp', caption: 'Atrani alleys', alt: 'Pink and white houses above a stone stairway in Atrani' },
-  { src: room('youth')?.gallery[0], caption: 'Room for youngsters', alt: 'Twin room with wooden bunk beds' },
-  { src: room('solo')?.gallery[0], caption: 'Room for solo travellers', alt: 'Single room with a desk and sheer curtains' },
-].filter((s): s is Slide => Boolean(s.src))
+const slides = [
+  { src: '/contact/atrani/arrival-by-sea.webp', caption: 'Take the sea road into Atrani', alt: 'A wooden-trimmed motorboat passes the waterfront arches and church beneath Atrani’s cliffs' },
+  { src: '/contact/atrani/lemon-terrace.webp', caption: 'Save me a seat under the lemons', alt: 'A woman holds a glass of red wine beneath hanging lemons on a terrace overlooking the sea' },
+  { src: '/contact/atrani/stone-footbridge.webp', caption: 'Follow the sound of water', alt: 'A woman stands on a stone footbridge beside a small waterfall between ivy-covered buildings' },
+  { src: '/contact/atrani/golden-lanterns.webp', caption: 'Before the lamps come on', alt: 'Dark street lanterns stand against shuttered houses glowing gold in the low sun' },
+  { src: '/contact/atrani/bell-tower.webp', caption: 'A bell tower with a sea view', alt: 'Atrani’s bell tower and tiled church dome rise above the blue sea beyond a terracotta roof' },
+  { src: '/contact/atrani/beach-umbrellas.webp', caption: 'While the parasols are folded', alt: 'Golden light falls across the waterfront arches and a beach lined with folded parasols' },
+  { src: '/contact/atrani/cliffside-by-boat.webp', caption: 'Front-row seats to the cliffs', alt: 'Passengers sit in the bow of a boat facing steep coastal cliffs and a white building high above the water' },
+]
 
 const instant = BOOKING_MODE === 'instant'
 const steps = instant
@@ -40,7 +33,7 @@ const steps = instant
         data-slideshow
         role="region"
         aria-roledescription="carousel"
-        aria-label="Photos of the rooms and Atrani"
+        aria-label="Atrani and the Amalfi Coast in photographs"
         tabindex="0"
       >
         <ul class="ds-slides">
@@ -56,8 +49,8 @@ const steps = instant
                 src={i === 0 ? slide.src : undefined}
                 data-src={i === 0 ? undefined : slide.src}
                 alt={slide.alt}
-                width="1200"
-                height="900"
+                width="1120"
+                height="1120"
                 loading={i === 0 ? 'eager' : 'lazy'}
                 decoding="async"
                 fetchpriority={i === 0 ? 'high' : undefined}
