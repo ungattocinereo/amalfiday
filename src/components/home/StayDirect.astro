@@ -1,21 +1,14 @@
 ---
 import { DIRECT_APARTMENTS } from '../../data/apartments'
 
-// Two large cards first, then three smaller ones.
+// Keep the apartment first, followed by the rooms in booking order.
 const ORDER = ['awesome', 'vintage', 'orange', 'solo', 'youth']
 const apartments = [...DIRECT_APARTMENTS].sort((a, b) => {
   const rank = (id: string) => (ORDER.indexOf(id) + 1 || ORDER.length + 1)
   return rank(a.id) - rank(b.id)
 })
 
-// Short line under each card title; mirrors DirectBooking.astro.
-const META: Record<string, string> = {
-  orange: 'Double room with balcony · up to 2 guests',
-  vintage: 'Double room with balcony · up to 2 guests',
-  youth: 'Twin room with bunk beds · up to 2 guests',
-  solo: 'Single room with balcony · 1 guest',
-  awesome: 'Apartment by the sea · up to 2 guests',
-}
+const roomCount = apartments.filter(apartment => apartment.kind === 'room').length
 ---
 
 <section class="section stay-direct" id="stay-direct" aria-labelledby="stay-direct-title">
@@ -28,9 +21,9 @@ const META: Record<string, string> = {
       <a class="button stay-direct__cta" href="/apartments/#direct">Check your dates <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
     </div>
 
-    <ul class="stay-direct__grid">
+    <ul class="stay-direct__grid" style={`--room-count: ${roomCount}`}>
       {apartments.map((apartment) => (
-        <li>
+        <li class:list={[{ 'stay-direct__feature': apartment.kind === 'apartment' }]}>
           <a class="sd-card" href={`/book/${apartment.id}/`}>
             {apartment.gallery[0] && (
               <img
@@ -44,7 +37,7 @@ const META: Record<string, string> = {
             )}
             <span class="sd-card__body">
               <strong>{apartment.name}</strong>
-              <span>{META[apartment.id] ?? ''}</span>
+              <span>{apartment.typeLabel}{apartment.direct && ` · ${apartment.direct.maxGuests === 1 ? '1 guest' : `up to ${apartment.direct.maxGuests} guests`}`}</span>
               <span class="sd-card__link">View &amp; book <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
             </span>
           </a>
@@ -93,26 +86,21 @@ const META: Record<string, string> = {
 
   .stay-direct__grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 0.75rem 1.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .stay-direct__grid li {
-    grid-column: span 2;
-    min-width: 0;
-  }
-
-  /* Five cards: two large on top, three below. */
-  .stay-direct__grid li:nth-child(-n + 2) {
-    grid-column: span 3;
+  .stay-direct__feature {
+    grid-row: span var(--room-count);
   }
 
   .sd-card {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: clamp(5.5rem, 10vw, 8.5rem) minmax(0, 1fr);
     height: 100%;
     overflow: hidden;
     background: var(--color-card);
@@ -137,7 +125,8 @@ const META: Record<string, string> = {
   .sd-card img {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: 100%;
+    min-height: 0;
     object-fit: cover;
     background: var(--color-surface);
   }
@@ -145,8 +134,9 @@ const META: Record<string, string> = {
   .sd-card__body {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 1rem 1.1rem 1.15rem;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.7rem 0.9rem;
   }
 
   .sd-card__body strong {
@@ -160,24 +150,38 @@ const META: Record<string, string> = {
   }
 
   .sd-card__link {
-    margin-top: 0.4rem;
+    margin-top: 0.15rem;
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--color-accent);
   }
 
-  @media (max-width: 900px) {
+  .stay-direct__feature .sd-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .stay-direct__feature .sd-card__body {
+    padding: 1rem 1.2rem;
+  }
+
+  @media (max-width: 720px) {
     .stay-direct__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
     }
 
-    .stay-direct__grid li,
-    .stay-direct__grid li:nth-child(-n + 2) {
-      grid-column: auto;
+    .stay-direct__feature {
+      grid-row: auto;
     }
 
-    .stay-direct__grid li:last-child {
-      grid-column: 1 / -1;
+    .stay-direct__feature .sd-card {
+      grid-template-rows: auto auto;
+    }
+
+    .stay-direct__feature img {
+      height: auto;
+      aspect-ratio: 16 / 10;
     }
   }
 
@@ -189,14 +193,6 @@ const META: Record<string, string> = {
 
     .stay-direct__cta {
       justify-content: center;
-    }
-
-    .stay-direct__grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .stay-direct__grid li:last-child {
-      grid-column: auto;
     }
   }
 </style>
