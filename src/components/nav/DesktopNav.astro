@@ -115,7 +115,10 @@ const blank = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
               <div class="col col--narrow">
                 <span class="eyebrow" style={`--i:${start}`} data-i>{block.heading}</span>
                 {block.items.map((link, j) => (
-                  <a class="link" href={link.href} style={`--i:${start + 1 + j}`} data-i aria-current={pageAttr(link.href)}>{link.label}</a>
+                  <a class="link" href={link.href} style={`--i:${start + 1 + j}`} data-i aria-current={pageAttr(link.href)}>
+                    {link.icon && <i class={`ph ${link.icon}`} aria-hidden="true"></i>}
+                    {link.label}
+                  </a>
                 ))}
                 {block.note && (
                   <a class="note" href={block.note.href} style={`--i:${start + 1 + block.items.length}`} data-i>
@@ -235,7 +238,7 @@ const blank = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
   .nm-panel--photo { width: 760px; display: grid; grid-template-columns: 260px 1fr 190px; gap: 6px; }
   .nm-panel--stay { width: 640px; display: grid; grid-template-columns: 290px 1fr; gap: 6px; }
   .nm-panel--tours { width: 720px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .nm-panel--guide { width: 620px; display: grid; grid-template-columns: 1fr 170px; grid-template-rows: auto auto; gap: 6px; }
+  .nm-panel--guide { width: 620px; display: grid; grid-template-columns: 1fr 185px; grid-template-rows: auto auto; gap: 6px; }
 
   .nm-panel img { background: color-mix(in srgb, var(--pop-ink) 8%, transparent); }
   .nm-panel .eyebrow { display: block; padding: 8px 10px 6px; font: 500 10px/1.6 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pop-muted); }
@@ -269,7 +272,8 @@ const blank = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
   .row small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--pop-muted); }
   .row:hover .row__icon { background: var(--accent); color: #fff; }
 
-  .link { padding: 9px 10px; border-radius: 10px; font-size: 14px; }
+  .link { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 10px; font-size: 14px; }
+  .link i { flex: none; color: var(--accent); font-size: 18px; }
   .link:hover, .link[aria-current='page'] { background: var(--pop-hover); }
   .nm-panel .note { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 12px 10px; border-radius: 10px; font-size: 12.5px; color: var(--pop-muted); }
   .note i { color: var(--accent); }
@@ -287,8 +291,8 @@ const blank = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
   .card b { padding: 0 6px; font: 400 17px/1.3 var(--font-display); }
   .card small { padding: 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--pop-muted); }
 
-  .mini { grid-column: 1 / -1; position: relative; display: flex; align-items: flex-end; height: 92px; border-radius: 14px; overflow: hidden; }
-  .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+  .mini { grid-column: 1 / -1; position: relative; display: flex; align-items: flex-end; height: clamp(120px, 22vh, 166px); border-radius: 14px; overflow: hidden; }
+  .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; }
   .mini::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.6), transparent 70%); }
   .mini > span { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 14px 16px; font-size: 14px; font-weight: 500; }
   .mini:hover .mini__label { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 5px; }

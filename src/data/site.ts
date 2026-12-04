@@ -86,7 +86,7 @@ export type NavRows = {
 export type NavLinks = {
   kind: 'links'
   heading: string
-  items: { label: string; href: string }[]
+  items: { label: string; href: string; icon?: string }[]
   note?: { label: string; href: string; icon: string }
 }
 
@@ -130,7 +130,6 @@ const navCard = {
   scenic: '/nav/scenic-card.webp',
   peak: '/nav/peak-card.webp',
   moto: '/nav/moto-card.webp',
-  ferry: '/nav/ferry-card.webp',
 }
 
 const navThumb = {
@@ -278,13 +277,13 @@ export const navigation: NavigationItem[] = [
           kind: 'links',
           heading: 'Field notes',
           items: [
-            { label: 'Beach reviews', href: '/beaches/' },
-            { label: 'Moto roads', href: '/moto/' },
-            { label: 'What to do', href: '/what-to-do/' },
-            { label: 'Greg’s guide', href: '/guide/' },
+            { label: 'Beach reviews', href: '/beaches/', icon: 'ph-umbrella' },
+            { label: 'Moto roads', href: '/moto/', icon: 'ph-motorcycle' },
+            { label: 'What to do', href: '/what-to-do/', icon: 'ph-star-four' },
+            { label: 'Greg’s guide', href: '/guide/', icon: 'ph-signpost' },
           ],
         },
-        { kind: 'mini', href: '/ferry-timetables/', image: navCard.ferry, label: 'Next ferry from Amalfi', icon: 'ph-arrow-up-right' },
+        { kind: 'mini', href: '/ferry-timetables/', image: '/nav/amalfi-ferry-panorama.webp', label: 'Next ferry from Amalfi', icon: 'ph-arrow-up-right' },
       ],
     },
   },
