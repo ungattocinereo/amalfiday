@@ -44,7 +44,7 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
                 <span class="sd-card__fallback">Check rates</span>
                 <span class="sd-card__price" hidden>
                   <span class="sd-card__fare"><small>From</small><b></b></span>
-                  <small class="sd-card__stub"><span>per<br />night</span></small>
+                  <small class="sd-card__stub"><span>per<br /> night</span></small>
                 </span>
               </span>
             </span>
@@ -310,32 +310,40 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
     }
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
     .stay-direct > .container { padding-inline: 0.75rem; }
 
-    .stay-direct__grid li:not(.stay-direct__feature) .sd-card {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-rows: 5rem auto;
+    .sd-card {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
     }
 
-    .stay-direct__grid li:not(.stay-direct__feature) img {
-      grid-column: 1;
-      grid-row: 1;
+    .sd-card img {
+      height: auto;
+      aspect-ratio: 2.55;
+      object-position: center 55%;
     }
 
-    .stay-direct__grid li:not(.stay-direct__feature) .sd-card__body { display: contents; }
-
-    .stay-direct__grid li:not(.stay-direct__feature) .sd-card__details {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      padding: 0.65rem 0.75rem 0.8rem;
+    .sd-card .sd-card__body {
+      display: grid;
+      gap: 0.5rem;
+      padding: 0.8rem;
+      justify-content: stretch;
     }
 
-    .stay-direct__grid li:not(.stay-direct__feature) .sd-card__rate {
-      grid-column: 2;
-      grid-row: 1;
-      align-self: center;
-      padding-inline: 0.75rem;
+    .sd-card__rate { justify-self: end; }
+
+    .sd-card__price:not([hidden]) {
+      align-items: baseline;
+      gap: 0.3rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 0.4rem;
     }
+
+    .sd-card__price::before, .sd-card__price::after { content: none; }
+    .sd-card__fare { display: contents; }
+    .sd-card__price b { font-size: 1.2rem; }
+    .sd-card__stub { display: inline; width: auto; border: 0; }
+    .sd-card__stub br { display: none; }
   }
 </style>
