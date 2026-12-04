@@ -30,6 +30,7 @@ export type Apartment = {
   cusr?: string
   description: string
   gallery: string[]
+  coverAlt?: string
   galleryStyle?: 'scroll' | 'cycle'
   bookingLinks: ApartmentBookingLinks
   ical: ApartmentIcal
@@ -119,7 +120,8 @@ const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
         cusr: '15065011EXT0039',
         description:
           'Our location is just above the city center, a 5-7 minute walk uphill via 350 steps. The apartment features a separate kitchen, shower room, and a spacious room.',
-        gallery: ['/apartments/awesomeapts.jpg.avif'],
+        gallery: ['/apartments/hero/atrani-at-dusk-1280.webp'],
+        coverAlt: 'Atrani’s church and bell tower overlooking the sea at dusk',
         bookingLinks: {
           airbnb: 'https://www.airbnb.com/rooms/3456236',
           booking: GENERIC_BOOKING_URL,

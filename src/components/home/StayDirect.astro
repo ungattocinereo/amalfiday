@@ -36,7 +36,7 @@ const META: Record<string, string> = {
             {apartment.gallery[0] && (
               <img
                 src={apartment.gallery[0]}
-                alt={`${apartment.name} in Atrani — interior photo`}
+                alt={apartment.coverAlt ?? `${apartment.name} in Atrani — interior photo`}
                 width="640"
                 height="480"
                 loading="lazy"

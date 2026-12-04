@@ -46,7 +46,7 @@ const schema = {
               <img
                 class:list={['book__image', idx === 0 && 'is-active']}
                 src={src}
-                alt={`${apartment.name} in Atrani — photo ${idx + 1}`}
+                alt={(idx === 0 && apartment.coverAlt) || `${apartment.name} in Atrani — photo ${idx + 1}`}
                 width="1200"
                 height="900"
                 loading={idx === 0 ? 'eager' : 'lazy'}
