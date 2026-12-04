@@ -25,7 +25,7 @@ const apartments = navigation.find((item) => item.badge)
 type Part =
   | { kind: 'lead'; i: number; href: string; label: string; icon: string; tag?: string }
   | { kind: 'rows'; i: number; heading?: string; rows: (NavRow & { i: number })[]; more?: { label: string; href: string; i: number } }
-  | { kind: 'links'; i: number; heading: string; links: { label: string; href: string; i: number }[]; note?: { label: string; href: string; icon: string; i: number } }
+  | { kind: 'links'; i: number; heading: string; links: { label: string; href: string; icon?: string; i: number }[]; note?: { label: string; href: string; icon: string; i: number } }
 const buildParts = (item: NavigationItem) => {
   const parts: Part[] = []
   let n = 0
@@ -151,7 +151,12 @@ const whatsappHref = whatsappDigits.length >= 6 ? `https://wa.me/${whatsappDigit
                   <div class="group">
                     <span class="eyebrow" style={`--i:${part.i}`} data-r>{part.heading}</span>
                     <div class="tags">
-                      {part.links.map((link) => <a class="tag" href={link.href} style={`--i:${link.i}`} data-r aria-current={pageAttr(link.href)}>{link.label}</a>)}
+                      {part.links.map((link) => (
+                        <a class="tag" href={link.href} style={`--i:${link.i}`} data-r aria-current={pageAttr(link.href)}>
+                          {link.icon && <i class={`ph ${link.icon}`} aria-hidden="true"></i>}
+                          {link.label}
+                        </a>
+                      ))}
                     </div>
                     {part.note && (
                       <a class="note" href={part.note.href} style={`--i:${part.note.i}`} data-r><i class={`ph ${part.note.icon}`} aria-hidden="true"></i> <span>{part.note.label}</span></a>
@@ -332,7 +337,8 @@ const whatsappHref = whatsappDigits.length >= 6 ? `https://wa.me/${whatsappDigit
   .row small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.4; color: var(--pop-muted, #6b6b6b); }
   .row:active, .row[aria-current='page'], .tag[aria-current='page'], .tag:active { background: var(--pop-hover, rgba(20, 20, 20, 0.06)); }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 10px 4px; }
-  .tag { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--pop-line, rgba(20, 20, 20, 0.1)); font-size: 14px; }
+  .tag i { color: var(--accent, #FF5900); font-size: 17px; }
+  .tag { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--pop-line, rgba(20, 20, 20, 0.1)); font-size: 14px; }
   .note { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: 10px; font-size: 13px; color: var(--pop-muted, #6b6b6b); }
   .note i { color: var(--accent, #FF5900); font-size: 16px; }
   .more, .see-all { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; min-height: 48px; padding: 0 10px; font-size: 14px; font-weight: 500; }

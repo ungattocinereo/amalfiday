@@ -1,3 +1,4 @@
+import { getCityIcon } from './city-icons.ts'
 import { DIRECT_UNITS } from './direct-units.mjs'
 
 export const site = {
@@ -197,7 +198,7 @@ export const navigation: NavigationItem[] = [
             { label: 'Atrani', href: '/photoshootings/atrani-photographer/' },
             { label: 'Ravello', href: '/photoshootings/ravello-photographer/' },
             { label: 'Path of the Gods', href: '/photoshootings/path-of-the-gods-photographer/' },
-          ],
+          ].map(({ label, href }) => ({ label, href, icon: getCityIcon(label) })),
           note: { label: 'Never posed? Free posing guide', href: '/#posing-guide', icon: 'ph-sparkle' },
         },
       ],
