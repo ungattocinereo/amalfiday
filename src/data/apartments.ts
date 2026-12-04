@@ -75,6 +75,7 @@ const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
         description:
           "This villa, located just a mile from Amalfi, offers a unique blend of authenticity and comfort. As you step inside, you'll be transported to a world where the past comes alive, and the present moment is savored.",
         gallery: [
+          '/apartments/hero/villa-susy-1280.webp',
           '/apartments/villa-ravello-amalfiday-rent-1500x770.webp',
           '/apartments/villa-ravello-amalfiday-rent-2-1500x770.webp',
         ],
