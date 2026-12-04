@@ -4,7 +4,6 @@
 const MIN_STAY_NIGHTS = 2
 const CITY_TAX_CENTS_PER_GUEST_NIGHT = 250
 const FREE_CANCELLATION_DAYS = 7
-const CHARGE_DAYS_BEFORE = 9
 const DAY_MS = 86_400_000
 
 const romeFormatter = new Intl.DateTimeFormat('en-CA', {
@@ -71,7 +70,6 @@ export function quoteStay({ nights, checkIn, checkOut, guests, maxGuests, minNig
   const subtotalCents = perNight.reduce((sum, n) => sum + n.priceCents, 0)
   const discountCents = Math.round((subtotalCents * discountPct) / 100)
   const freeCancellationUntil = addDays(checkIn, -FREE_CANCELLATION_DAYS)
-  const chargeDate = addDays(checkIn, -CHARGE_DAYS_BEFORE)
 
   return {
     ok: true,
@@ -82,8 +80,8 @@ export function quoteStay({ nights, checkIn, checkOut, guests, maxGuests, minNig
     totalCents: subtotalCents - discountCents,
     cityTaxCents: CITY_TAX_CENTS_PER_GUEST_NIGHT * guests * stayNights,
     freeCancellationUntil,
-    chargeDate,
-    payNow: today >= chargeDate,
+    chargeDate: today,
+    payNow: true,
     refundable: today <= freeCancellationUntil,
   }
 }

@@ -49,7 +49,7 @@ const quote = (params, opts = {}) => {
 
 const ORANGE = { unit: 'orange', from: '2026-12-20', to: '2026-12-22', guests: '2' }
 
-test('calendar: five units in order, discount 10, pre-discount price', async () => {
+test('calendar: six units in order, discount 10, pre-discount price', async () => {
   const { impl, calls } = fakeLoad()
   const r = await handleCalendar({ env: ENV, now: NOW, loadNightsImpl: impl })
   assert.equal(r.status, 200)
@@ -57,10 +57,10 @@ test('calendar: five units in order, discount 10, pre-discount price', async () 
   assert.equal(r.body.today, '2026-11-17')
   assert.equal(r.body.horizon, '2027-11-17')
   assert.equal(r.body.discountPct, 10)
-  assert.deepEqual(Object.keys(r.body.units), ['orange', 'vintage', 'youth', 'solo', 'awesome'])
+  assert.deepEqual(Object.keys(r.body.units), ['orange', 'vintage', 'youth', 'solo', 'central', 'awesome'])
   assert.equal(calls.length, 1)
   assert.deepEqual(calls[0], {
-    unitIds: ['orange', 'vintage', 'youth', 'solo', 'awesome'],
+    unitIds: ['orange', 'vintage', 'youth', 'solo', 'central', 'awesome'],
     from: '2026-11-17',
     to: '2027-11-17',
     token: ENV.HOSTEX_ACCESS_TOKEN,
@@ -76,7 +76,7 @@ test('calendar: five units in order, discount 10, pre-discount price', async () 
   assert.deepEqual(orange.nights[0], { d: '2026-11-17', b: 0, p: null, m: 2 })
   assert.equal(r.body.units.solo.maxGuests, 1)
   assert.ok(r.body.units.awesome.nights.every((n) => n.b === 0 && n.p === null && n.m === 3))
-  assert.equal(r.body.units.central, undefined)
+  assert.equal(r.body.units.central.maxGuests, 2)
 })
 
 test('calendar: bookable night with zero price is not offered; m >= minStay', async () => {
@@ -142,7 +142,7 @@ test('quote: asks Hostex up to checkOut inclusive and honours closedOnDeparture'
 })
 
 test('quote: unknown unit is 404 without calling Hostex', async () => {
-  for (const unit of ['central', '__proto__', '', 'constructor', 'ORANGE']) {
+  for (const unit of ['carina', '__proto__', '', 'constructor', 'ORANGE']) {
     const r = await quote({ ...ORANGE, unit })
     assert.equal(r.status, 404, `unit ${unit}`)
     assert.deepEqual(r.body, { error: 'not_found' })

@@ -154,10 +154,10 @@ test('selectableDates is the union of open nights', () => {
 test('bookUrl builds the exact string', () => {
   assert.equal(
     bookUrl('orange', { from: '2026-12-20', to: '2026-12-22', guests: 2 }),
-    '/book/orange/?from=2026-12-20&to=2026-12-22&guests=2',
+    '/book/orange/?check_in=2026-12-20&check_out=2026-12-22&adults=2',
   )
   assert.equal(bookUrl('orange', {}), '/book/orange/')
-  assert.equal(bookUrl('solo', { guests: 1 }), '/book/solo/?guests=1')
+  assert.equal(bookUrl('solo', { guests: 1 }), '/book/solo/?adults=1')
 })
 
 test('sortByState: available first, then guests, min_stay, unavailable; order kept inside groups', () => {

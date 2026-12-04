@@ -213,7 +213,7 @@ const jsonLd = [
               <>
                 <a class="button apd-book__cta" href={bookPath}>Check dates and price</a>
                 <p class="apd-book__note">
-                  Book direct, {discountPct}% less than on Airbnb and Booking.com. {directNote[BOOKING_MODE]}
+                  Book direct, {discountPct}% below our Airbnb nightly rate. {directNote[BOOKING_MODE]}
                 </p>
               </>
             ) : (
@@ -252,11 +252,11 @@ const jsonLd = [
         <p>{apartment.description}</p>
       </div>
       <div class="apd-about__calendar">
-        <AvailabilityCalendar
+        {(apartment.ical.airbnb?.length || apartment.ical.booking?.length) ? <AvailabilityCalendar
           calendarName={apartment.calendar}
           airbnb={isDirect ? undefined : airbnb}
           booking={isDirect ? undefined : booking}
-        />
+        /> : null}
         {isDirect && (
           <p class="apd-about__hint">Live prices for your dates are on the <a href={bookPath}>direct booking page</a>.</p>
         )}

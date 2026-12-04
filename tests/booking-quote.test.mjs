@@ -29,7 +29,7 @@ test('orange 20–22 Dec for 2 guests', () => {
     [q.ok, q.nights, q.subtotalCents, q.discountCents, q.totalCents, q.cityTaxCents],
     [true, 2, 16600, 1660, 14940, 1000])
   assert.deepEqual([q.freeCancellationUntil, q.chargeDate, q.payNow, q.refundable],
-    ['2026-12-13', '2026-12-11', false, true])
+    ['2026-12-13', '2026-11-17', true, true])
   assert.deepEqual(q.perNight, [
     { date: '2026-12-20', priceCents: 8300 },
     { date: '2026-12-21', priceCents: 8300 },
@@ -240,20 +240,20 @@ test('booking 8 days out: charged now, still refundable', () => {
   const q = quoteStay({ ...base, nights: range('2026-11-25', 2, 8300),
     checkIn: '2026-11-25', checkOut: '2026-11-27' })
   assert.deepEqual([q.ok, q.freeCancellationUntil, q.chargeDate, q.payNow, q.refundable],
-    [true, '2026-11-18', '2026-11-16', true, true])
+    [true, '2026-11-18', '2026-11-17', true, true])
 })
 
 test('booking 3 days out: charged now, not refundable', () => {
   const q = quoteStay({ ...base, nights: range('2026-11-20', 2, 8300),
     checkIn: '2026-11-20', checkOut: '2026-11-22' })
   assert.deepEqual([q.ok, q.freeCancellationUntil, q.chargeDate, q.payNow, q.refundable],
-    [true, '2026-11-13', '2026-11-11', true, false])
+    [true, '2026-11-13', '2026-11-17', true, false])
 })
 
 test('payment and refund boundaries', () => {
   const at = (checkIn) => quoteStay({ ...base, nights: range(checkIn, 2, 8300), checkIn, checkOut: addDays(checkIn, 2) })
-  // 10 days out: charge date tomorrow
-  assert.deepEqual([at('2026-11-27').payNow, at('2026-11-27').refundable], [false, true])
+  // 10 days out: payment is due at booking
+  assert.deepEqual([at('2026-11-27').payNow, at('2026-11-27').refundable], [true, true])
   // 9 days out: charge date is today
   assert.deepEqual([at('2026-11-26').chargeDate, at('2026-11-26').payNow], ['2026-11-17', true])
   // 7 days out: last free-cancellation day is today

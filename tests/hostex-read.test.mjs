@@ -90,8 +90,10 @@ test('(b) requests use the right URLs, methods, body and token header', async ()
     start_date: '2026-12-19',
     end_date: '2026-12-23',
     listings: [
-      { channel_type: 'airbnb', listing_id: '1622640206186838346' },
-      { channel_type: 'airbnb', listing_id: '1491803199632820467' },
+      { channel_type: 'booking_site', listing_id: '124653-17525' },
+      { channel_type: 'booking_site', listing_id: '124653-17528' },
+      { channel_type: 'booking_site', listing_id: '124652-17525' },
+      { channel_type: 'booking_site', listing_id: '124652-17528' },
     ],
   })
 })
@@ -132,7 +134,7 @@ test('(e) a hanging fetch times out → HostexError', async () => {
 
 test('(f) a listing missing from the calendar response → all its nights unbookable', async () => {
   const calendar = structuredClone(CALENDAR)
-  calendar.data.listings = calendar.data.listings.filter((l) => l.listing_id !== '1491803199632820467')
+  calendar.data.listings = calendar.data.listings.filter((l) => l.listing_id !== '124652-17528')
   const { fetchImpl } = fakeHostex({ calendar })
   const result = await loadNights({ unitIds: ['orange', 'vintage'], ...RANGE, token: TOKEN, fetchImpl })
 
@@ -156,7 +158,7 @@ test('a property missing from availabilities → its nights unbookable', async (
 
 test('a date omitted by Hostex is still returned as unbookable', async () => {
   const calendar = structuredClone(CALENDAR)
-  const orangeListing = calendar.data.listings.find((l) => l.listing_id === '1622640206186838346')
+  const orangeListing = calendar.data.listings.find((l) => l.listing_id === '124653-17528')
   orangeListing.calendar = orangeListing.calendar.filter((d) => d.date !== '2026-12-21')
   const { fetchImpl } = fakeHostex({ calendar })
   const result = await loadNights({ unitIds: ['orange'], ...RANGE, token: TOKEN, fetchImpl })
@@ -242,14 +244,14 @@ test('duplicate unit ids are sent once and returned once', async () => {
   const avail = calls.find((c) => new URL(c.url).pathname === '/v3/availabilities')
   const cal = calls.find((c) => new URL(c.url).pathname === '/v3/listings/calendar')
   assert.equal(new URL(avail.url).searchParams.get('property_ids'), '12843799,12843798')
-  assert.deepEqual(JSON.parse(cal.init.body).listings.map((l) => l.listing_id), ['1622640206186838346', '1491803199632820467'])
+  assert.deepEqual(JSON.parse(cal.init.body).listings.map((l) => l.listing_id), ['124653-17525', '124653-17528', '124652-17525', '124652-17528'])
 })
 
 test('min_stay_on_arrival is parsed as a base-10 integer; junk or negative → 0', async () => {
   const cases = [['3', 3], [4, 4], ['5 nights', 5], [2.7, 2], ['abc', 0], [-1, 0], ['-2', 0], [null, 0], [undefined, 0], [true, 0]]
   for (const [value, expected] of cases) {
     const calendar = structuredClone(CALENDAR)
-    const orangeListing = calendar.data.listings.find((l) => l.listing_id === '1622640206186838346')
+    const orangeListing = calendar.data.listings.find((l) => l.listing_id === '124653-17528')
     orangeListing.calendar.find((d) => d.date === '2026-12-20').restrictions.min_stay_on_arrival = value
     const { fetchImpl } = fakeHostex({ calendar })
     const result = await loadNights({ unitIds: ['orange'], ...RANGE, token: TOKEN, fetchImpl })

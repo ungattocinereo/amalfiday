@@ -2,7 +2,7 @@
 // Plain ESM, no dependencies. The access token is sent only as a header and never
 // appears in error messages; nothing here logs.
 
-import { getDirectUnit } from '../../src/data/direct-units.mjs'
+import { BASE_RATE_PLAN_ID, getDirectUnit } from '../../src/data/direct-units.mjs'
 import { addDays } from './booking-quote.mjs'
 
 const API_BASE = 'https://api.hostex.io/v3'
@@ -88,7 +88,10 @@ export async function loadNights({ unitIds, from, to, token, fetchImpl = fetch, 
   const calendarBody = {
     start_date: from,
     end_date: to,
-    listings: units.map((u) => ({ channel_type: 'airbnb', listing_id: u.airbnbListingId })),
+    listings: units.flatMap((u) => [BASE_RATE_PLAN_ID, u.directRatePlanId].map((rateId) => ({
+      channel_type: 'booking_site',
+      listing_id: `${u.widgetListingId}-${rateId}`,
+    }))),
   }
 
   const controller = new AbortController()
@@ -134,11 +137,13 @@ export async function loadNights({ unitIds, from, to, token, fetchImpl = fetch, 
   const result = {}
   for (const unit of units) {
     const available = availableByProperty.get(String(unit.hostexPropertyId))
-    const calendar = calendarByListing.get(unit.airbnbListingId)
+    const base = calendarByListing.get(`${unit.widgetListingId}-${BASE_RATE_PLAN_ID}`)
+    const calendar = calendarByListing.get(`${unit.widgetListingId}-${unit.directRatePlanId}`)
     result[unit.id] = dates.map((date) => {
       const day = calendar?.get(date)
       if (!day) return { date, ...CLOSED_NIGHT }
-      const price = typeof day.price === 'number' && Number.isFinite(day.price) ? day.price : null
+      const referencePrice = base?.get(date)?.price
+      const price = Number.isFinite(referencePrice) ? referencePrice : null
       const restrictions = day.restrictions ?? {}
       const minStay = Number.parseInt(restrictions.min_stay_on_arrival, 10)
       return {

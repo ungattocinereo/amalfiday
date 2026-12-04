@@ -11,7 +11,7 @@ test('registry id list matches registry keys', () => {
   assert.deepEqual(new Set(DIRECT_UNIT_IDS), new Set(Object.keys(DIRECT_UNITS)))
 })
 test('apartments: direct ids, guest limits and platform split', () => {
-  assert.equal(ALL_APARTMENTS.length, 10)
+  assert.equal(ALL_APARTMENTS.length, 11)
   assert.deepEqual(DIRECT_APARTMENTS.map((a) => a.id), DIRECT_UNIT_IDS)
   for (const a of DIRECT_APARTMENTS) {
     assert.equal(a.direct.maxGuests, DIRECT_UNITS[a.id].maxGuests)
@@ -22,9 +22,9 @@ test('apartments: direct ids, guest limits and platform split', () => {
   )
 })
 
-test('five direct units, central excluded', () => {
-  assert.deepEqual(DIRECT_UNIT_IDS, ['orange', 'vintage', 'youth', 'solo', 'awesome'])
-  assert.equal(getDirectUnit('central'), null)
+test('six direct units', () => {
+  assert.deepEqual(DIRECT_UNIT_IDS, ['orange', 'vintage', 'youth', 'solo', 'central', 'awesome'])
+  assert.equal(getDirectUnit('central').widgetListingId, 124656)
   assert.equal(getDirectUnit('__proto__'), null)
 })
 test('guest limits', () => {
@@ -34,5 +34,5 @@ test('guest limits', () => {
 test('hostex mapping', () => {
   assert.equal(DIRECT_UNITS.orange.hostexPropertyId, 12843799)
   assert.equal(DIRECT_UNITS.awesome.airbnbListingId, '3456236')
-  assert.ok(!Object.values(DIRECT_UNITS).some((u) => u.hostexPropertyId === 12843802))
+  assert.equal(DIRECT_UNITS.central.hostexPropertyId, 12843802)
 })

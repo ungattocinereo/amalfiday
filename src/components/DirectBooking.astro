@@ -1,7 +1,6 @@
 ---
 import DirectCard from './DirectCard.astro'
 import { DIRECT_APARTMENTS } from '../data/apartments'
-import { BOOKING_MODE } from '../data/booking-mode.mjs'
 
 // Short guest-facing line under each card title. Kept here, not in the unit registry.
 const META: Record<string, string> = {
@@ -9,16 +8,10 @@ const META: Record<string, string> = {
   vintage: 'Double room with balcony · up to 2 guests',
   youth: 'Twin room with bunk beds · up to 2 guests',
   solo: 'Single room with balcony · 1 guest',
+  central: 'Double room with a street balcony · up to 2 guests',
   awesome: 'Apartment by the sea · up to 2 guests',
 }
 
-// Sub-line under the heading, by booking mode (src/data/booking-mode.mjs).
-const SUB_LINE: Record<string, string> = {
-  request:
-    'Send a booking request here and we confirm by message, usually within a few hours. Free cancellation up to 7 days before arrival; payment is due 9 days before check-in.',
-  instant:
-    'Reserve here with instant confirmation. Free cancellation up to 7 days before arrival, and your card is charged only 9 days before check-in.',
-}
 ---
 
 <section id="direct" class="section db" data-direct-booking>
@@ -27,7 +20,7 @@ const SUB_LINE: Record<string, string> = {
       <h2>Book direct</h2>
       <span class="db__badge" data-badge>Best price when you book direct</span>
     </div>
-    <p class="db__sub">{SUB_LINE[BOOKING_MODE]}</p>
+    <p class="db__sub">Pay in full in euros when you book. Cancel at least 7 days before arrival for a full refund.</p>
 
     <form class="db__search" method="get" action="/apartments/#direct" data-search>
       <label class="db__field">
@@ -304,7 +297,7 @@ const SUB_LINE: Record<string, string> = {
 
     function render(p: Params) {
       const cal = data!
-      badge.textContent = `−${cal.discountPct}% vs Airbnb & Booking.com`
+      badge.textContent = `−${cal.discountPct}% vs Airbnb`
       const states: Record<string, { state: string; minStay?: number }> = {}
       for (const id of ids) {
         const unit = cal.units[id]

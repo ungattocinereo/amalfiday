@@ -145,6 +145,7 @@ const directUnitMenu: { id: string; image: string; label?: string }[] = [
   { id: 'orange', image: '/nav/orange-thumb.webp' },
   { id: 'vintage', image: '/nav/vintage-thumb.webp' },
   { id: 'awesome', image: '/nav/atrani-thumb.webp' },
+  { id: 'central', image: '/nav/central-thumb.webp' },
   { id: 'youth', image: '/nav/youth-thumb.webp' },
   { id: 'solo', image: '/nav/solo-room-thumb.webp', label: 'Solo traveller' },
 ]

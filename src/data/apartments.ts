@@ -274,6 +274,25 @@ const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
         },
       },
       {
+        id: 'central',
+        name: 'Central room',
+        town: 'Atrani',
+        kind: 'room',
+        typeLabel: 'Double room with a street balcony',
+        summary: 'A double room in central Atrani with a small balcony overlooking the street.',
+        seoDescription: 'Book the Central room in Atrani for two guests. The room has a small street balcony and a shared bathroom.',
+        facts: [
+          { label: 'Outdoor', value: 'Small street balcony' },
+          { label: 'Bathroom', value: 'Shared' },
+        ],
+        calendar: 'Central Room',
+        cin: 'IT065011C2HW84FVTX',
+        description: 'Step onto the small balcony to look out over the street. The room sleeps two and has a shared bathroom.',
+        gallery: ['/apartments/central-room.jpg'],
+        bookingLinks: { airbnb: 'https://www.airbnb.com/rooms/1757198012423344781' },
+        ical: {},
+      },
+      {
         id: 'orange',
         name: 'Orange room',
         town: 'Atrani',
@@ -405,7 +424,7 @@ export const PLATFORM_APARTMENTS: Apartment[] = ALL_APARTMENTS.filter(
 )
 
 export const ICAL_REGISTRY: Record<string, string[]> = Object.fromEntries(
-  ALL_APARTMENTS.map((a) => [
+  ALL_APARTMENTS.filter((a) => a.ical.airbnb?.length || a.ical.booking?.length).map((a) => [
     a.calendar,
     [...(a.ical.airbnb || []), ...(a.ical.booking || [])],
   ])

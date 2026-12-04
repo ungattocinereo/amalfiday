@@ -119,7 +119,11 @@ export function queryString({ from, to, guests } = {}) {
 }
 
 export function bookUrl(id, params = {}) {
-  return `/book/${id}/${queryString(params)}`
+  const search = new URLSearchParams()
+  if (params.from) search.set('check_in', params.from)
+  if (params.to) search.set('check_out', params.to)
+  if (params.guests) search.set('adults', String(params.guests))
+  return `/book/${id}/${search.size ? '?' + search : ''}`
 }
 
 const STATE_ORDER = { available: 0, guests: 1, min_stay: 2, unavailable: 3 }
