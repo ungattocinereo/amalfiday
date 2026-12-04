@@ -199,14 +199,36 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
 
   .sd-card__rate {
     flex: none;
-    text-align: right;
     white-space: nowrap;
     color: var(--color-text-muted);
     font-size: 0.78rem;
   }
 
+  .sd-card__price:not([hidden]) {
+    display: block;
+    position: relative;
+    padding: 0.4rem 0.75rem 0.45rem 1.35rem;
+    border-radius: 0.45rem;
+    clip-path: polygon(0 50%, 0.65rem 0, 100% 0, 100% 100%, 0.65rem 100%);
+    background: #c14905;
+    color: #fff;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .sd-card__price::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0.6rem;
+    width: 0.28rem;
+    height: 0.28rem;
+    border-radius: 50%;
+    background: var(--color-card);
+    transform: translateY(-50%);
+  }
+
   .sd-card__price b {
-    color: var(--color-text);
     font-size: 1.25rem;
     font-variant-numeric: tabular-nums;
   }
@@ -264,7 +286,5 @@ const roomCount = apartments.filter(apartment => apartment.kind === 'room').leng
       gap: 0.4rem;
     }
 
-    .sd-card__rate { text-align: left; }
-    .sd-card__price small { display: inline; }
   }
 </style>
