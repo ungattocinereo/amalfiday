@@ -75,6 +75,7 @@ const facts = [
     : []),
   ...(town === 'Atrani' ? [{ label: 'City tax', value: '€2.50 per person per night' }] : []),
   ...(cin ? [{ label: 'CIN', value: cin }] : []),
+  ...(apartment.cusr ? [{ label: 'CIR / CUSR', value: apartment.cusr }] : []),
   // Platform units already say how to book in the book card, so the row is only kept for direct units.
   ...(isDirect ? [{ label: 'How to book', value: howToBook }] : []),
 ]

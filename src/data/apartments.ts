@@ -27,6 +27,7 @@ export type Apartment = {
   bedrooms?: number
   calendar: string
   cin?: string
+  cusr?: string
   description: string
   gallery: string[]
   galleryStyle?: 'scroll' | 'cycle'
@@ -45,6 +46,11 @@ export type ApartmentSection = {
 
 const GENERIC_BOOKING_URL =
   'https://www.booking.com/hotel/it/cristallpont-amalfi-day.html'
+
+const cristallPontRegistration = {
+  cin: 'IT065011B442X3QQQL',
+  cusr: '15065011EXT0111',
+}
 
 const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
   {
@@ -108,7 +114,8 @@ const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
           { label: 'Bathroom', value: 'Shower room' },
         ],
         calendar: 'Awesome Apts',
-        cin: 'IT065011B442X3QQQL',
+        cin: 'IT065011B4BWPKOF4V',
+        cusr: '15065011EXT0039',
         description:
           'Our location is just above the city center, a 5-7 minute walk uphill via 350 steps. The apartment features a separate kitchen, shower room, and a spacious room.',
         gallery: ['/apartments/awesomeapts.jpg.avif'],
@@ -256,7 +263,7 @@ const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
           { label: 'Storage', value: 'Large mirrored closet' },
         ],
         calendar: 'Vintage Room',
-        cin: 'IT065011B442X3QQQL',
+        ...cristallPontRegistration,
         description:
           'The room is designed with a vintage aesthetic in mind, featuring decor and furnishings that evoke a sense of nostalgia and timeless elegance. It comes equipped with a large mirrored closet and a balcony where guests can enjoy fresh air and a quiet view.',
         gallery: ['/apartments/room-in-atrani-vintage.webp'],
@@ -308,7 +315,7 @@ const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
           { label: 'Storage', value: 'Large multi-panel closet' },
         ],
         calendar: 'Orange Room',
-        cin: 'IT065011B442X3QQQL',
+        ...cristallPontRegistration,
         description:
           'This room evokes the nostalgia of the 1960s with its decor and furnishings. It features a large multi-panel closet, a couple of garden chairs with a small table, and a balcony where guests can enjoy fresh air and a view.',
         gallery: ['/apartments/orange-room.jpg'],
@@ -341,7 +348,7 @@ const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
           { label: 'Views', value: 'Main street and mountains' },
         ],
         calendar: 'Solo Room',
-        cin: 'IT065011B442X3QQQL',
+        ...cristallPontRegistration,
         description:
           'A cozy, compact room with a single bed and a spacious balcony facing the main street of Atrani. The balcony offers mountain views and is perfect for a morning coffee or a nightcap.',
         gallery: ['/apartments/romfor-1-person.jpg.webp'],
@@ -373,7 +380,7 @@ const RAW_APARTMENT_SECTIONS: ApartmentSection[] = [
           { label: 'Window', value: 'Large, onto an inner street' },
         ],
         calendar: 'Bunkbed Room',
-        cin: 'IT065011B442X3QQQL',
+        ...cristallPontRegistration,
         description:
           'Functional and budget-friendly — a bunk bed room with a big artistic mural on the wall and a large window that opens onto an inner street. A comfortable base after a long day of exploring.',
         gallery: ['/apartments/casa-bunkbed-room.jpg'],

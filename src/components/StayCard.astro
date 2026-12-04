@@ -84,7 +84,7 @@ const scrollGallery = apartment.galleryStyle === 'scroll' && apartment.gallery.l
     )}
 
     <div class="stay__details">
-      {apartment.cin && <span class="stay__cin">CIN: {apartment.cin}</span>}
+      {apartment.cin && <span class="stay__cin">CIN: {apartment.cin}{apartment.cusr && ` · CIR / CUSR: ${apartment.cusr}`}</span>}
       <p class="stay__desc">{apartment.description}</p>
       <AvailabilityCalendar
         calendarName={apartment.calendar}

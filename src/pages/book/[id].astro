@@ -67,7 +67,7 @@ const schema = {
           </div>
 
           <p class="book__desc">{apartment.description}</p>
-          {apartment.cin && <p class="book__cin">CIN: {apartment.cin}</p>}
+          {apartment.cin && <p class="book__cin">CIN: {apartment.cin}{apartment.cusr && ` · CIR / CUSR: ${apartment.cusr}`}</p>}
           <p class="book__meta"><a href={apartmentPath(apartment.id)}>Room details and directions</a></p>
         </div>
 
