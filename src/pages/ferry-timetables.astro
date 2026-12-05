@@ -1,29 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { site } from '../data/site'
-const pageTitle = 'Amalfi Coast Ferry Timetables 2026 — Salerno, Amalfi, Positano, Capri'
-const pageDescription =
-  'Amalfi Coast ferry timetables 2026: Travelmar, Grassi Junior and NLG departures, journey times and fares between Salerno, Amalfi, Positano, Capri and Naples.'
-const pageUpdatedISO = '2026-11-15'
-const pageUpdatedLabel = 'November 2026'
-const shareImage = '/staticpages/timetables/ferry-hero-01.webp'
+import { operators } from '../data/ferry-winter-2026'
+
+const pageTitle = 'Amalfi Coast Ferry Timetables | Winter 2026–27'
+const pageDescription = 'December ferry departures from Amalfi, Salerno and Positano, winter crossings to Capri and Naples, and the spring 2027 dates announced by the operators.'
+const pageUpdatedISO = '2026-12-05'
+const shareImage = '/staticpages/timetables/ferry-approach-1920.webp'
 
 const heroSlides = [
-  {
-    image: '/staticpages/timetables/ferry-hero-01.webp',
-    label: 'Coast ferry',
-    alt: 'Ferry crossing the Amalfi Coast',
-  },
-  {
-    image: '/staticpages/timetables/ferry-hero-02.webp',
-    label: 'Amalfi port',
-    alt: 'Ferries near Amalfi port',
-  },
-  {
-    image: '/staticpages/timetables/ferry-hero-03.webp',
-    label: 'Sea route',
-    alt: 'Amalfi Coast ferry route at sea',
-  },
+  { file: 'ferry-approach', label: 'Incoming ferry', alt: 'A double-deck ferry approaches across the bay', position: '60% 52%' },
+  { file: 'harbour-evening', label: 'Harbour at dusk', alt: 'Boats moored beside an illuminated Ferris wheel at dusk', position: '52% 55%' },
+  { file: 'ferry-boarding', label: 'At the pier', alt: 'Passengers on the pier beside a ferry', position: '66% 56%' },
+  { file: 'open-water', label: 'At sea', alt: 'A ferry offshore below the coastal cliffs', position: '64% 57%' },
 ]
 
 const heroTags = [
@@ -35,45 +24,22 @@ const heroTags = [
   'Maiori',
 ]
 
-const stats = [
-  { value: '3', label: 'ferry operators' },
-  { value: '2026', label: 'season schedules' },
-]
-
-const getStickyRouteLabel = (title: string) => {
-  const compactTitle = title
-    .replace(/^Departures From Salerno Masuccio Pier - Concordia$/, 'From Salerno piers')
-    .replace(/^Departures From /, 'From ')
-    .replace(/ And /g, ' & ')
-    .replace(/ In The Same Day$/, ' same day')
-
-  return compactTitle
-}
-
 const ferryFaqs = [
   {
-    q: 'How long is the ferry from Salerno to Amalfi?',
-    a: 'Travelmar sails from Salerno to Amalfi in about 35 minutes for EUR 12. A few trips call at Cetara and Maiori first and take about 60 minutes; they are starred in the table. Grassi Junior Ferries also runs Salerno to Amalfi at 09:50 and 14:35 for EUR 11.50. Recheck the operator before boarding, as times change with the season and the sea.',
+    q: 'Where do I board the winter ferry in Salerno?',
+    a: 'Travelmar and Grassi Junior use Piazza della Concordia, by the railway station. Alicost’s December morning service leaves from Molo Manfredi on six days of the week and from Masuccio at Piazza della Concordia on Fridays.',
   },
   {
-    q: 'How do I get from Amalfi to Positano by ferry?',
-    a: 'Travelmar runs from Amalfi to Positano in about 25 minutes for EUR 10, with nine departures between 09:20 and 18:00 in the 2026 timetable. Grassi Junior Ferries and NLG also sail between the two towns, and some Grassi trips go via Salerno. The ferry avoids the coastal road traffic, but sailings can be cancelled in rough sea.',
+    q: 'How long does the ferry from Amalfi to Positano take?',
+    a: 'Travelmar lists a 25-minute crossing for €10 each way. The December departures from Amalfi are 10:40, 12:00 and 15:00. The last boat back from Positano leaves at 15:30.',
   },
   {
-    q: 'Is there a ferry from the Amalfi Coast to Capri?',
-    a: 'Yes. NLG sails from Amalfi to Capri at 08:54, 10:30 and 17:00 every day in season. Grassi Junior Ferries lists a direct 10:58 boat from Salerno to Capri (EUR 25.50) and Capri trips from Positano (EUR 28). Alicost also runs seasonal Capri services from Amalfi, Positano and Salerno. Check the official timetable for your date, because island routes are seasonal.',
+    q: 'Can I reach Capri in December?',
+    a: 'Yes. Alicost sails from Amalfi at 09:35 on every day except Friday through 31 December. On Fridays it lists a 09:30 boat from Positano. Grassi Junior also serves Capri from Salerno and Positano on Thursdays and Saturdays.',
   },
   {
-    q: 'When do Amalfi Coast ferries run?',
-    a: "Most routes are seasonal. NLG's main 2026 season runs from 1 April to 3 November, and Travelmar's coastal ferries run from about April to October. In winter only a reduced service sails, such as NLG's weekend boat between Sorrento and Amalfi from mid-November to March. Outside the season, plan around SITA buses and treat ferries as a bonus.",
-  },
-  {
-    q: 'How much does luggage cost on Amalfi Coast ferries?',
-    a: 'It depends on the company. Grassi Junior Ferries charges EUR 3 for luggage and EUR 5 for a bike or pet ticket. PositanoJet charges EUR 3 for baggage, EUR 5 for XL baggage and EUR 5 for a pet. The fares in the tables are in euros and may not include luggage or port extras, so ask at the ticket office.',
-  },
-  {
-    q: 'Can Amalfi Coast ferries be cancelled?',
-    a: 'Yes. Rough sea, bad weather, technical problems and operator updates can change or cancel sailings, sometimes on the same morning. All departures on this page are in local Italian time. Recheck the live schedule the day before and again before you walk to the pier, and keep the SITA bus timetable as a backup.',
+    q: 'Can the weather change my sailing?',
+    a: 'Yes. Check the operator’s departures before going to the pier, especially for the last boat home. If the sea is rough, SITA buses are an alternative for travel between coastal towns.',
   },
 ]
 
@@ -162,250 +128,9 @@ const ferryJsonLd = [
   },
 ]
 
-const operators = [
-  {
-    name: 'Travelmar',
-    shortName: 'Travelmar',
-    id: 'travelmar',
-    summary: 'Frequent coastal ferries between Salerno, Cetara, Maiori, Amalfi, and Positano.',
-    highlights: [
-      { icon: 'ph-path', title: 'Best for coast hopping', text: 'Useful for Salerno, Amalfi, Positano, Maiori, and Cetara.' },
-      { icon: 'ph-clock', title: 'Fast Amalfi link', text: 'Salerno to Amalfi is usually 35 minutes; starred trips take about 60 minutes.' },
-      { icon: 'ph-cloud-rain', title: 'Weather dependent', text: 'Always recheck the live schedule before boarding.' },
-    ],
-    tables: [
-      {
-        title: 'Departures From Salerno',
-        group: 'Travelmar Timetable',
-        headers: ['Destination', 'Departures', 'Duration', 'Fare', 'Notes'],
-        rows: [
-          ['Amalfi', '08:40, 09:40, 10:40, 11:10, 11:40, 13:10, 14:10, 15:30, 17:10, 18:00*', '35 min / 60 min*', '12.00', '* via Cetara-Maiori'],
-          ['Positano', '08:40, 09:40, 10:40, 11:10, 11:40, 13:10, 14:10, 15:30, 17:10', '70 min', '17.00', ''],
-          ['Cetara', '09:00, 10:10, 13:00, 15:00, 16:40, 18:00', '10 min', '7.50', ''],
-          ['Maiori', '09:00, 10:10, 13:00, 15:00, 16:40, 18:00', '30 min', '10.00', ''],
-        ],
-      },
-      {
-        title: 'Departures From Amalfi',
-        group: 'Travelmar Timetable',
-        headers: ['Destination', 'Departures', 'Duration', 'Fare', 'Notes'],
-        rows: [
-          ['Salerno', '09:00*, 10:35, 11:20*, 12:10, 12:45, 14:10, 16:15, 17:45, 19:10', '35 min / 60 min*', '12.00', '* via Cetara-Maiori'],
-          ['Positano', '09:20, 10:30, 11:30, 12:00, 12:30, 14:00, 15:00, 16:20, 18:00', '25 min', '10.00', ''],
-          ['Maiori', '09:00, 11:20, 13:00, 14:15, 16:30, 18:00, 19:10', '15 min', '5.00', ''],
-          ['Cetara', '09:00, 11:20, 13:00, 14:15, 16:30, 18:00, 19:10', '40 min', '9.00', ''],
-        ],
-      },
-      {
-        title: 'Departures From Positano',
-        group: 'Travelmar Timetable',
-        headers: ['Destination', 'Departures', 'Duration', 'Fare', 'Notes'],
-        rows: [
-          ['Salerno', '10:00, 11:30, 12:00, 13:30, 15:30, 17:00, 18:30', '70 min', '17.00', ''],
-          ['Amalfi', '10:00, 11:30, 12:00, 13:30, 15:30, 17:00, 18:30', '25 min', '10.00', ''],
-          ['Maiori', '10:00*, 12:00*, 13:30*, 15:30*, 17:00*, 18:30*', '25+15 min', '15.00', '* change boat in Amalfi'],
-          ['Cetara', '10:00*, 12:00*, 13:30*, 15:30*, 17:00*, 18:30*', '25+40 min', '17.00', '* change boat in Amalfi'],
-        ],
-      },
-      {
-        title: 'Departures From Maiori',
-        group: 'Travelmar Timetable',
-        headers: ['Destination', 'Departures', 'Duration', 'Fare', 'Notes'],
-        rows: [
-          ['Salerno', '09:25, 11:50, 13:25, 14:40, 16:55, 18:25, 19:35', '30 min', '10.00', ''],
-          ['Amalfi', '08:25, 09:45, 10:50, 11:45, 13:40, 15:45, 17:20, 18:40', '15 min', '5.00', ''],
-          ['Positano', '08:25*, 09:45*, 10:50*, 11:45*, 13:40*, 15:45*, 17:20*', '15+25 min', '15.00', '* change boat in Amalfi'],
-          ['Cetara', '09:25, 11:50, 13:25, 14:40, 16:55, 18:25, 19:35', '20 min', '8.00', ''],
-        ],
-      },
-      {
-        title: 'Departures From Cetara',
-        group: 'Travelmar Timetable',
-        headers: ['Destination', 'Departures', 'Duration', 'Fare', 'Notes'],
-        rows: [
-          ['Salerno', '09:45, 12:05, 13:45, 15:05, 17:15, 18:45, 19:50', '10 min', '7.50', ''],
-          ['Positano', '09:20*, 10:30*, 13:20*, 15:20*, 17:00*', '40+25 min', '17.00', '* change boat in Amalfi'],
-          ['Amalfi', '09:20, 10:30, 13:20, 15:20, 17:00, 18:20', '40 min', '9.00', ''],
-          ['Maiori', '09:20, 10:30, 13:20, 15:20, 17:00, 18:20', '20 min', '8.00', ''],
-        ],
-      },
-    ],
-  },
-  {
-    name: 'Grassi Junior Ferries',
-    shortName: 'Grassi',
-    id: 'grassi-junior-ferries',
-    summary: 'Coastal ferries with routes between Salerno, Amalfi, Positano, Cetara, Maiori, Minori, and Capri.',
-    highlights: [
-      { icon: 'ph-suitcase-rolling', title: 'Luggage extra', text: 'Luggage is printed as EUR 3; bike or pet ticket is EUR 5.' },
-      { icon: 'ph-umbrella', title: 'Capri links', text: 'Includes Positano, Capri, Amalfi, and Salerno route tables.' },
-      { icon: 'ph-info', title: 'Some prices differ', text: 'Promotional cards and main timetable show a few different prices.' },
-    ],
-    tables: [
-      {
-        title: 'Departures From Salerno Masuccio Pier - Concordia',
-        group: 'Grassi Junior Main Timetable',
-        headers: ['Destination', 'Departures', 'Fare', 'Notes'],
-        rows: [
-          ['Positano', '09:50, 10:58 via Capri, 14:35, 18:25, 20:25', '16.50', ''],
-          ['Amalfi', '09:50, 14:35', '11.50', ''],
-          ['Capri', '10:58 direct', '25.50', ''],
-          ['Cetara', '09:50', '7.50', ''],
-          ['Maiori', '09:50', '10.50', ''],
-          ['Minori', '09:50', '10.50', ''],
-        ],
-      },
-      {
-        title: 'Departures From Positano',
-        group: 'Grassi Junior Main Timetable',
-        headers: ['Destination', 'Departures', 'Fare', 'Notes'],
-        rows: [
-          ['Salerno', '08:40, 10:00 direct, 12:50, 16:45, 19:05', '15.00', ''],
-          ['Amalfi', '08:40, 12:50, 16:45, 19:05', '10.00', ''],
-          ['Capri', '10:00 via Salerno, 14:35', '28.00', ''],
-          ['Cetara', '08:40*, 12:50', '15.00', '* via Salerno'],
-          ['Maiori', '08:40*, 12:50', '13.00', '* via Salerno'],
-          ['Minori', '08:40*, 12:50', '13.00', '* via Salerno'],
-        ],
-      },
-      {
-        title: 'Departures From Amalfi',
-        group: 'Grassi Junior Main Timetable',
-        headers: ['Destination', 'Departures', 'Fare', 'Notes'],
-        rows: [
-          ['Salerno', '09:10, 13:15, 17:25, 19:30', '10.00', ''],
-          ['Positano', '11:00, 15:10, 17:25*, 19:30*', '10.00', '* via Salerno'],
-          ['Cetara', '09:10*, 13:15', '8.00', '* via Salerno'],
-          ['Maiori', '09:10*, 13:15', '4.00', '* via Salerno'],
-          ['Minori', '09:10*, 13:15', '4.00', '* via Salerno'],
-        ],
-      },
-      {
-        title: 'Departures From Cetara',
-        group: 'Grassi Junior Main Timetable',
-        headers: ['Destination', 'Departures', 'Fare', 'Notes'],
-        rows: [
-          ['Positano', '10:15, 14:15*', '15.00', '* via Salerno'],
-          ['Amalfi', '10:15, 14:15', '8.00', ''],
-          ['Salerno', '14:15', '6.00', ''],
-          ['Maiori', '10:15', '7.00', ''],
-          ['Minori', '10:15', '7.00', ''],
-        ],
-      },
-      {
-        title: 'Departures From Maiori',
-        group: 'Grassi Junior Main Timetable',
-        headers: ['Destination', 'Departures', 'Fare', 'Notes'],
-        rows: [
-          ['Positano', '10:35, 13:50*', '13.00', '* via Salerno'],
-          ['Amalfi', '10:35, 13:50', '4.00', ''],
-          ['Salerno', '13:50', '9.00', ''],
-          ['Minori', '10:35', '4.00', ''],
-          ['Cetara', '13:50', '7.00', ''],
-        ],
-      },
-      {
-        title: 'Departures From Minori',
-        group: 'Grassi Junior Main Timetable',
-        headers: ['Destination', 'Departures', 'Fare', 'Notes'],
-        rows: [
-          ['Positano', '10:50, 13:35*', '13.00', '* via Salerno'],
-          ['Amalfi', '10:50', '4.00', ''],
-          ['Salerno', '13:35', '9.00', ''],
-          ['Maiori', '13:35', '4.00', ''],
-          ['Cetara', '13:35', '7.00', ''],
-        ],
-      },
-      {
-        title: 'Departures From Capri',
-        group: 'Grassi Junior Main Timetable',
-        headers: ['Destination', 'Departures', 'Fare', 'Notes'],
-        rows: [
-          ['Positano', '13:10, 18:20', '23.00', ''],
-          ['Amalfi', '18:20', '24.00', ''],
-          ['Salerno', '18:20 direct', '26.50', ''],
-        ],
-      },
-    ],
-  },
-  {
-    name: 'NLG',
-    shortName: 'NLG',
-    id: 'nlg',
-    summary: 'Longer seasonal links from Amalfi to Capri, Sorrento, Naples, Salerno, Castellammare, and Positano.',
-    highlights: [
-      { icon: 'ph-calendar', title: 'Main season', text: 'Most 2026 routes run from 01 April to 03 November.' },
-      { icon: 'ph-arrows-left-right', title: 'Check changes', text: 'Some Naples to Amalfi trips require a change at Capri.' },
-      { icon: 'ph-ticket', title: 'Amalfi office', text: 'Ticket office phone: 0815520763 / 3483441759.' },
-    ],
-    tables: [
-      {
-        title: 'Amalfi and Capri ferry times',
-        group: 'NLG Timetable',
-        headers: ['Departure Port', 'Departures', 'Service'],
-        rows: [
-          ['Amalfi', '08:54, 10:30, 17:00', 'Everyday'],
-          ['Capri', '09:45, 15:45, 17:15', 'Everyday'],
-        ],
-      },
-      {
-        title: 'Sorrento and Amalfi ferry times',
-        group: 'NLG Timetable',
-        headers: ['Period', 'Departure Port', 'Departures', 'Service'],
-        rows: [
-          ['17 Nov 2025 - 31 Mar 2026', 'Sorrento', '11:00', 'Sat-Sun; everyday from 24/03'],
-          ['17 Nov 2025 - 31 Mar 2026', 'Amalfi', '15:45', 'Sat-Sun; everyday from 24/03'],
-          ['01 April - 03 November 2026', 'Sorrento', '09:00, 09:30, 11:00, 12:25, 15:15, 16:10', 'Everyday'],
-          ['01 April - 03 November 2026', 'Amalfi', '08:54, 10:53, 13:40, 15:45, 17:02', 'Everyday'],
-        ],
-      },
-      {
-        title: 'Napoli Beverello and Amalfi ferry times',
-        group: 'NLG Timetable',
-        headers: ['Departure Port', 'Departures', 'Service'],
-        rows: [
-          ['Napoli Beverello', '08:35 from 01/05, 10:00, 14:40 from 01/05, 15:35', 'Everyday'],
-          ['Amalfi', '08:54, 10:30 from 01/05, 15:45, 17:00 from 01/05', 'Everyday'],
-        ],
-      },
-      {
-        title: 'Salerno Molo Manfredi and Amalfi ferry times',
-        group: 'NLG Timetable',
-        headers: ['Departure Port', 'Departures', 'Service'],
-        rows: [
-          ['Salerno Molo Manfredi', '08:25', 'Everyday'],
-          ['Amalfi', '18:30', 'Everyday'],
-        ],
-      },
-      {
-        title: 'Castellammare di Stabia and Amalfi ferry times',
-        group: 'NLG Timetable',
-        headers: ['Departure Port', 'Departures', 'Service'],
-        rows: [
-          ['Castellammare di Stabia', '08:20', 'Everyday'],
-          ['Amalfi', '17:02', 'Everyday'],
-        ],
-      },
-      {
-        title: 'Positano and Amalfi ferry times',
-        group: 'NLG Timetable',
-        headers: ['Departure Port', 'Departures', 'Service'],
-        rows: [
-          ['Positano', '10:33, 11:31, 13:10, 16:35 from 01/05, 18:04', 'Everyday'],
-          ['Amalfi', '08:54, 10:30, 13:40, 15:45, 17:02', 'Everyday'],
-        ],
-      },
-    ],
-  },
-]
+const isTimeHeader = (header: string) => ['Departures', 'Outbound', 'Return'].includes(header)
+const splitDepartures = (value: string) => value.split(', ')
 
-const tableCount = operators.reduce((sum, operator) => sum + operator.tables.length, 0)
-const isDeparturesHeader = (header) => /departures/i.test(header)
-const isMoneyHeader = (header) => /fare|price/i.test(header)
-const isItineraryHeader = (header) => /itinerary/i.test(header)
-const formatMoney = (value) => (/^\d+(?:\.\d+)?$/.test(value) ? `EUR ${value}` : value)
-const splitDepartures = (value) => value.split(/\s*,\s*/).filter(Boolean)
-const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
 ---
 
 <BaseLayout
@@ -420,7 +145,11 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
       {heroSlides.map((slide, i) => (
         <div class={`apt-hero__slide ${i === 0 ? 'is-active' : ''}`}>
           <img
-            src={slide.image}
+            src={`/staticpages/timetables/${slide.file}-1920.webp`}
+            srcset={`/staticpages/timetables/${slide.file}-800.webp 800w, /staticpages/timetables/${slide.file}-1920.webp 1920w`}
+            sizes="100vw"
+            style={{ objectPosition: slide.position }}
+            fetchpriority={i === 0 ? 'high' : 'low'}
             alt={slide.alt}
             loading={i === 0 ? 'eager' : 'lazy'}
           />
@@ -436,24 +165,12 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
               Ferry<br />timetables
             </h1>
             <p class="apt-hero__lead">
-              Travelmar, Grassi Junior Ferries, and NLG schedules for the main coastal routes.
-              Use this page to scan departures quickly, then verify live availability before travel.
+              December sailings from Salerno and the Amalfi Coast, weekend boats to Naples,
+              and the first dates for next spring.
             </p>
-            <div class="apt-hero__stats">
-              {stats.map((item) => (
-                <div class="apt-hero__stat">
-                  <strong>{item.value}</strong>
-                  <span>{item.label}</span>
-                </div>
-              ))}
-              <div class="apt-hero__stat">
-                <strong>{tableCount}</strong>
-                <span>route tables</span>
-              </div>
-            </div>
             <div class="apt-hero__actions">
-              <a class="apt-hero__btn apt-hero__btn--primary" href="#download">Ferry company PDFs</a>
-              <a class="apt-hero__btn apt-hero__btn--ghost" href="#travelmar">Browse schedules</a>
+              <a class="apt-hero__btn apt-hero__btn--primary" href="#travelmar">Browse departures</a>
+              <a class="apt-hero__btn apt-hero__btn--ghost" href="#download">Download PDFs</a>
             </div>
           </div>
           <div class="apt-hero__aside">
@@ -483,193 +200,43 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     </div>
   </section>
 
-  <div class="quick-answer" role="region" aria-labelledby="quick-answer-title">
-    <div class="container">
-      <div class="quick-answer__box">
-        <h2 class="quick-answer__title" id="quick-answer-title">Which ferries run on the Amalfi Coast?</h2>
-        <p>
-          Three companies run the main Amalfi Coast ferry routes in 2026: Travelmar, Grassi Junior
-          Ferries and NLG. Travelmar's Salerno to Amalfi crossing takes about 35 minutes and costs
-          EUR 12, Amalfi to Positano takes 25 minutes for EUR 10, and Salerno to Positano takes
-          70 minutes for EUR 17. Most NLG routes run from 1 April to 3 November, and every sailing
-          depends on the sea, so recheck the operator on the day.
-        </p>
-        <p class="quick-answer__date">
-          Last updated: <time datetime={pageUpdatedISO}>{pageUpdatedLabel}</time>. Timetable files dated 26 March 2026.
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <section class="section ferry-section" id="download" aria-label="Sea ferry timetable downloads">
+  <section class="section ferry-section" id="download" aria-labelledby="winter-heading">
     <div class="container">
       <div class="ferry-header">
-        <h2>
-          Sea Ferries <span class="accent-italic">Timetables</span>
-        </h2>
-        <span class="ferry-update">Files were updated 26 March 2026</span>
+        <h2 id="winter-heading">Winter <span class="accent-italic">crossings</span></h2>
+        <p class="ferry-update">Checked <time datetime={pageUpdatedISO}>5 December 2026</time> · All times local to Italy</p>
       </div>
-      <p class="ferry-lead">
-        Several ferry companies operate services along the Amalfi Coast, connecting major towns
-        such as Cetara, Maiori, Amalfi, Positano, and Salerno. Travelmar - is one of the most
-        popular ferry companies in Amalfi Coast. NLG - operating between Amalfi and Naples and
-        in Sorrento Coast.
-      </p>
-      <div class="ferry-grid">
-        <article class="ferry-column">
-          <div class="ferry-media">
-            <img
-              src="/staticpages/timetables/TraVelMar.webp"
-              alt="TravelMar ferry on the Amalfi Coast"
-              loading="lazy" width="1200" height="1200"
-            />
-          </div>
-          <div class="ferry-content">
-            <h3>
-              <i class="ph ph-waves" aria-hidden="true"></i>
-              TravelMar
-            </h3>
-            <p>
-              The most convenient mode of transportation for traveling between towns along the
-              Amalfi Coast is by ferry. The ferry routes operate from April to October and connect
-              all the coastal towns. In addition to linking Amalfi and Positano, there are also
-              ferry services to Capri and Sorrento. However, it is important to note that ferry
-              operations may be temporarily suspended during rough sea conditions.
-            </p>
-            <p class="ferry-route">
-              <i class="ph ph-info" aria-hidden="true"></i>
-              <span>Salerno → Cetara → Maiori → Minori → Vietri sul Mare → Amalfi</span>
-            </p>
-            <a
-              class="timetable-download ferry-download"
-              href="https://amalfi.day/files/FERRY-timetables.pdf"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <i class="ph ph-cloud-arrow-down" aria-hidden="true"></i>
-              TravelMar timetables
-            </a>
-          </div>
+      <nav class="winter-links" aria-label="Jump to an operator’s departures">
+        {operators.map((operator) => <a href={`#${operator.id}`}>{operator.name} ↓</a>)}
+      </nav>
+      <div class="season-panels">
+        <article>
+          <h3>Take the timetable with you</h3>
+          <p>Grassi Junior’s three original winter posters are collected in one printable PDF. Travelmar’s PDF lists fares. Its December sailing times are in the tables below.</p>
+          <ul>
+            <li><a href="/files/grassi-winter-2026-27.pdf">Grassi Junior winter timetable (PDF)</a></li>
+            <li><a href="/files/travelmar-fares-2026.pdf">Travelmar 2026 fares (PDF)</a></li>
+          </ul>
+          <details class="originals">
+            <summary>Original Grassi Junior posters (JPEG)</summary>
+            <ul>
+              <li><a href="/files/grassi-all-winter-202611.jpg">All crossings</a></li>
+              <li><a href="/files/grassi-positano-winter-202611.jpg">Positano</a></li>
+              <li><a href="/files/grassi-salerno-winter-202611.jpg">Salerno</a></li>
+            </ul>
+          </details>
         </article>
-        <article class="ferry-column">
-          <div class="ferry-media">
-            <img
-              src="/staticpages/timetables/PositanoJet.webp"
-              alt="PositanoJet ferry on the Amalfi Coast"
-              loading="lazy" width="1200" height="1200"
-            />
-          </div>
-          <div class="ferry-content">
-            <h3>
-              <i class="ph ph-compass" aria-hidden="true"></i>
-              PositanoJet
-            </h3>
-            <p>
-              Positano Jet is a new company operating in 2025 along the Amalfi Coast. They offer
-              tours not only to Positano but also to Capri and Sorrento. We've gathered all their
-              schedules here for your convenience.
-              <a
-                class="ferry-inline-link"
-                href="https://positanojet.nefesy.com/b2c/b2c.php?LANG=en"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Book your ticket by clicking here.
-              </a>
-            </p>
-            <p class="ferry-fees">
-              <i class="ph ph-info" aria-hidden="true"></i>
-              <span>
-                Additional Fees:
-                <br />
-                Baggage: 3,00€
-                <br />
-                Baggage XL 5,00€
-                <br />
-                Pet Ticket: 5,00€
-              </span>
-            </p>
-            <a
-              class="timetable-download ferry-download"
-              href="https://amalfi.day/files/FERRY-timetables-positanojet.pdf"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <i class="ph ph-cloud-arrow-down" aria-hidden="true"></i>
-              Positanojet timetables
-            </a>
-          </div>
-        </article>
-        <article class="ferry-column" id="alicost" aria-labelledby="alicost-title">
-          <div class="ferry-media">
-            <img
-              src="/staticpages/timetables/NLG.webp"
-              alt="Alicost ferry on the Amalfi Coast"
-              loading="lazy" width="1200" height="1200"
-            />
-          </div>
-          <div class="ferry-content">
-            <div class="ferry-title-row">
-            <h3 id="alicost-title"><i class="ph ph-sun" aria-hidden="true"></i> Alicost</h3>
-            <details class="ferry-info" id="alicost-info">
-              <summary aria-label="Alicost service information" title="Service information"><i class="ph ph-info" aria-hidden="true"></i></summary>
-              <div class="ferry-info-panel">
-                <p><strong>Checked <time datetime="2026-09-13">13 September 2026</time>.</strong>{' '}
-                  Recheck your travel date; schedules and sea conditions can affect sailings.</p>
-                <a class="ferry-inline-link" href="https://www.alicost.it/aliscafi-per-ischia/"
-                  target="_blank" rel="noreferrer">Alicost Ischia timetable</a>
-                <p><strong>Metrò del Mare:</strong> Only A1/A2 have ended for 2026
-                  (4/6 September). Alicost announces their return in 2027.</p>
-                <a class="ferry-archive-link" href="https://www.alicost.it/metro-del-mare/"
-                  target="_blank" rel="noreferrer">Official season notice</a>
-              </div>
-            </details>
-            </div>
-            <p class="ferry-service-name">Capri &amp; Ischia · Seasonal ferry services</p>
-            <p>Alicost continues to operate seasonal services between the Amalfi Coast,
-              Salerno and the islands. The end of the Metrò del Mare season does not apply
-              to all Alicost routes.</p>
-            <p><strong>Capri:</strong> Connections from Amalfi, Positano, Salerno and other
-              coastal towns. Check the official timetable for your departure port.</p>
-            <p><strong>Ischia:</strong> Daily services from Amalfi, Positano and Salerno
-              are scheduled through <time datetime="2026-09-30">30 September 2026</time>.</p>
-            <a class="timetable-download ferry-download"
-              href="https://www.alicost.it/aliscafi-per-capri/"
-              target="_blank" rel="noreferrer">Alicost Capri timetable</a>
-          </div>
+        <article>
+          <h3>When seasonal routes return</h3>
+          <ul>
+            <li><strong>15 March 2027</strong> · <a href="https://www.grassiboatpositano.com/en/ferry-tickets">Grassi Junior</a> switches to its summer timetable.</li>
+            <li><strong>1 April 2027</strong> · NLG restores daily boats from Sorrento to Amalfi and Positano. Its Capri crossings also resume from <a href="https://www.nlg.it/en/routes/line-amalfi-capri/">Amalfi</a> and <a href="https://www.nlg.it/en/routes/line-positano-capri/">Positano</a>.</li>
+            <li><strong>2 April 2027</strong> · First Friday of Alicost’s April season for <a href="https://www.alicost.it/aliscafi-per-ischia/?year=2027">Ischia</a> and <a href="https://www.alicost.it/aliscafi-per-procida/?year=2027">Procida</a>. Boats run Friday to Sunday through 30 May, then daily from 1 June.</li>
+            <li><strong>April 2027</strong> · <a href="https://www.travelmar.it/en/timetable">Travelmar</a> lists Minori, Vietri sul Mare and Salerno’s Molo Manfredi for April. The exact day is still to be confirmed.</li>
+          </ul>
         </article>
       </div>
-    </div>
-  </section>
-
-  <section class="ferry-notes section">
-    <div class="container ferry-notes__grid">
-      <div>
-        <h2>Ferry times can change fast.</h2>
-      </div>
-      <div class="tourist-note-grid">
-        <article class="tourist-note">
-          <i class="ph ph-clock" aria-hidden="true"></i>
-          <div>
-            <h3>Local time</h3>
-            <p>All departures are shown in local Italian time.</p>
-          </div>
-        </article>
-        <article class="tourist-note">
-          <i class="ph ph-currency-eur" aria-hidden="true"></i>
-          <div>
-            <h3>EUR fares</h3>
-            <p>Prices are in euros and may not include luggage or port extras.</p>
-          </div>
-        </article>
-        <article class="tourist-note">
-          <i class="ph ph-cloud-rain" aria-hidden="true"></i>
-          <div>
-            <h3>Sea conditions</h3>
-            <p>Weather, technical issues, and operator updates can change service.</p>
-          </div>
-        </article>
-      </div>
+      <p class="season-note"><strong>Awaiting dates.</strong> NLG’s last published timetables from <a href="https://www.nlg.it/en/routes/salerno-molo-manfredi-amalfi/">Salerno Manfredi</a> and <a href="https://www.nlg.it/en/routes/c-m-stabia-amalfi-m-n-picasso/">Castellammare</a> to Amalfi ended in November. <a href="https://www.alicost.it/aliscafi-amalfi-positano-sorrento/?year=2027">Alicost</a> has yet to announce its Sorrento dates. For Positano Jet, use the <a href="#positano-jet">dated winter departures</a> below. Its printed autumn timetable ended on 31 October.</p>
     </div>
   </section>
 
@@ -684,46 +251,35 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
         <div class="operator-sticky-label" aria-label={`Current ferry operator: ${operator.name}`}>
           <div class="operator-pill">
             <i class="ph ph-boat" aria-hidden="true"></i>
-            <strong>{operator.shortName}</strong>
+            <strong>{operator.name}</strong>
           </div>
           <div class="operator-route-note" aria-live="polite">
             <i class="ph ph-map-pin" aria-hidden="true"></i>
-            <span data-current-route>{getStickyRouteLabel(operator.tables[0]?.title ?? '')}</span>
+            <span data-current-route>{operator.tables[0].title}</span>
           </div>
         </div>
 
-        <div class="operator-highlights">
-          {operator.highlights.map((item) => (
-            <article class="operator-highlight">
-              <i class={`ph ${item.icon}`} aria-hidden="true"></i>
-              <div>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <nav class="winter-links" aria-label={`${operator.name} official timetables`}>
+          {operator.sources.map(([label, url]) => <a href={url}>{label} ↗</a>)}
+        </nav>
 
         <div class="schedule-stack">
           {operator.tables.map((table, tableIndex) => (
             <article
               class="schedule-card"
               id={`${operator.id}-${tableIndex + 1}`}
-              data-route-label={getStickyRouteLabel(table.title)}
+              data-route-label={table.title}
             >
               <div class="schedule-card__header">
-                <div>
-                  {table.group && <span>{table.group}</span>}
-                  <h3>{table.title}</h3>
-                </div>
+                <h3>{table.title}</h3>
               </div>
 
-              <div class="table-scroll" tabindex="0">
-                <table>
+              <div class="table-scroll">
+                <table aria-label={`${operator.name} · ${table.title}`}>
                   <thead>
                     <tr>
                       {table.headers.map((header) => (
-                        <th>{header}</th>
+                        <th scope="col">{header}</th>
                       ))}
                     </tr>
                   </thead>
@@ -734,20 +290,14 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
                           const cell = row[cellIndex] ?? ''
                           return (
                             <td data-label={header}>
-                              {isDeparturesHeader(header) && cell ? (
+                              {isTimeHeader(header) && /^\d/.test(cell) ? (
                                 <div class="time-list">
                                   {splitDepartures(cell).map((time) => (
                                     <span>{time}</span>
                                   ))}
                                 </div>
-                              ) : isItineraryHeader(header) && cell ? (
-                                <div class="itinerary-list">
-                                  {splitItinerary(cell).map((leg) => (
-                                    <span>{leg}</span>
-                                  ))}
-                                </div>
-                              ) : isMoneyHeader(header) && cell ? (
-                                <strong class="fare-value">{formatMoney(cell)}</strong>
+                              ) : header === 'Fare' ? (
+                                <strong class="fare-value">€{cell}</strong>
                               ) : cell ? (
                                 <span>{cell}</span>
                               ) : (
@@ -772,7 +322,7 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     <div class="container">
       <header class="operator-header ferry-faq__heading">
         <h2 id="ferry-faq-title">Ferry <span class="accent-italic">questions</span></h2>
-        <p>Short answers about crossing times, Capri, the season, luggage and cancellations.</p>
+        <p>Choosing a pier, planning a return and travelling in rough seas.</p>
       </header>
       <div class="ferry-faq__list">
         {ferryFaqs.map((f) => (
@@ -808,22 +358,6 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     </div>
   </section>
 </BaseLayout>
-
-<script is:inline>
-  (() => {
-    const info = document.getElementById('alicost-info')
-    if (!info) return
-    document.addEventListener('click', (event) => {
-      if (event.target instanceof Node && !info.contains(event.target)) info.open = false
-    })
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && info.open) {
-        info.open = false
-        info.querySelector('summary')?.focus()
-      }
-    })
-  })()
-</script>
 
 <script is:inline>
   ;(function () {
@@ -1037,36 +571,6 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     animation: apt-fade-up 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  .apt-hero__stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    margin-top: 1.4rem;
-    opacity: 0;
-    animation: apt-fade-up 0.8s 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .apt-hero__stat {
-    padding: 0.6rem 1rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .apt-hero__stat strong {
-    font-size: 1.1rem;
-    color: #ff5900;
-  }
-
-  .apt-hero__stat span {
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.75);
-  }
-
   .apt-hero__actions {
     display: flex;
     flex-wrap: wrap;
@@ -1272,301 +776,40 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     color: var(--color-text-muted);
   }
 
-  .ferry-lead {
-    max-width: 70rem;
-    margin-bottom: 1.6rem;
-    color: var(--color-text-muted);
+  .winter-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem 1.4rem;
+    margin: 1.25rem 0 2rem;
   }
 
-  #alicost {
-    scroll-margin-top: 7rem;
-  }
-
-  #alicost {
-    overflow: visible;
-  }
-
-  #alicost .ferry-media {
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
-  .ferry-service-name {
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-  }
-
-  .ferry-title-row {
-    position: relative;
-  }
-
-  .ferry-title-row h3 {
-    min-height: 44px;
-    padding-right: 56px;
-  }
-
-  .ferry-info {
-    position: static;
-  }
-
-  .ferry-info summary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    color: var(--color-text-muted);
-    background: var(--color-card);
-    cursor: pointer;
-    font-size: 1rem;
-    font-weight: 600;
-    list-style: none;
-  }
-
-  .ferry-info summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .ferry-info summary:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-  }
-
-  .ferry-info summary:hover,
-  .ferry-info[open] summary {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
-  .ferry-info-panel {
-    position: absolute;
-    top: calc(100% + 0.5rem);
-    right: 0;
-    z-index: 5;
-    width: 100%;
-    padding: 1rem;
-    display: grid;
-    gap: 0.75rem;
-    background: var(--color-card);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
-    border-radius: 0.85rem;
-    box-shadow: var(--shadow-soft);
-    font-size: 0.85rem;
-    line-height: 1.55;
-  }
-
-  @media (max-width: 767px) {
-    .ferry-info-panel {
-      position: static;
-      width: auto;
-      margin-top: 0.65rem;
-      box-shadow: none;
-    }
-  }
-
-  .ferry-archive-link {
-    color: var(--color-text-muted);
+  .winter-links a, .season-panels a, .season-note a {
+    color: var(--color-text);
     text-decoration: underline;
-    text-underline-offset: 3px;
-    font-size: 0.9rem;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: .22em;
   }
 
-  .ferry-grid {
+  .season-panels {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
   }
 
-  .ferry-column {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    padding: 0;
-    border-radius: var(--radius-lg);
-    background: var(--color-card);
+  .season-panels article {
+    padding: clamp(1.25rem, 3vw, 2rem);
     border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-soft);
-    overflow: hidden;
-  }
-
-  .ferry-media {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-  }
-
-  .ferry-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    object-position: center;
-  }
-
-  .ferry-content {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    padding: 1.6rem;
-  }
-
-  .ferry-column h3 {
-    margin: 0;
-    font-size: 1.4rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  .ferry-column h3 i {
-    color: var(--color-accent);
-    font-size: 1.1rem;
-  }
-
-  .ferry-column p {
-    margin: 0;
-  }
-
-  .ferry-inline-link {
-    color: var(--color-accent);
-    font-weight: 600;
-  }
-
-  .ferry-inline-link:hover {
-    color: var(--color-accent-2);
-  }
-
-  .ferry-route,
-  .ferry-fees {
-    display: flex;
-    gap: 0.6rem;
-    align-items: flex-start;
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    color: var(--color-text-muted);
-  }
-
-  .ferry-route i,
-  .ferry-fees i {
-    color: var(--color-accent);
-    font-size: 1rem;
-    margin-top: 0.1rem;
-  }
-
-  .ferry-route span,
-  .ferry-fees span {
-    display: inline-block;
-  }
-
-  .tax-direction {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-weight: 600;
-  }
-
-  .tax-direction i {
-    color: var(--color-accent);
-    font-size: 0.95rem;
-  }
-
-  .timetable-download {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 999px;
-    background: var(--gradient-sunset);
-    color: #ffffff;
-    font-weight: 600;
-    border: none;
-    box-shadow: 0 12px 30px rgba(255, 89, 0, 0.3);
-    text-decoration: none;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .timetable-download:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 40px rgba(255, 89, 0, 0.4);
-    color: #ffffff;
-    text-decoration: none;
-  }
-
-  .ferry-download {
-    align-self: flex-start;
-  }
-
-  .ferry-notes {
-    background: var(--color-surface);
-  }
-
-  .ferry-notes__grid {
-    display: grid;
-    grid-template-columns: 0.75fr 1.25fr;
-    gap: 2rem;
-    align-items: start;
-  }
-
-  .ferry-notes h2 {
-    margin: 0.45rem 0 0;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 3.6rem);
-    line-height: 1.05;
-  }
-
-  .tourist-note-grid,
-  .operator-highlights {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .tourist-note,
-  .operator-highlight {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.85rem;
-    align-items: start;
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background: var(--color-card);
   }
 
-  .tourist-note i,
-  .operator-highlight i {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-card));
-    color: var(--color-accent);
-  }
-
-  .tourist-note h3,
-  .operator-highlight h3 {
-    margin: 0 0 0.25rem;
-    font-size: 0.98rem;
-    line-height: 1.2;
-  }
-
-  .tourist-note p,
-  .operator-highlight p {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 0.92rem;
-    line-height: 1.45;
-  }
+  .originals { margin-top: 1rem; }
+  .originals summary { cursor: pointer; }
+  .season-panels h3 { margin: 0 0 .8rem; }
+  .season-panels p { margin: 0; }
+  .season-panels ul { padding-inline-start: 1.15rem; margin-bottom: 0; }
+  .season-panels li + li { margin-top: .65rem; }
+  .season-note { max-width: 80ch; margin: 1.4rem 0 0; color: var(--color-text-muted); }
 
   .operator-section {
     padding: 5rem 0;
@@ -1675,9 +918,7 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     overflow-wrap: anywhere;
   }
 
-  .operator-highlights {
-    margin: 1.5rem 0 2rem;
-  }
+
 
   .schedule-stack {
     display: grid;
@@ -1701,15 +942,6 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
       color-mix(in srgb, var(--color-card) 90%, var(--color-surface));
   }
 
-  .schedule-card__header span {
-    display: block;
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 400;
-    text-transform: uppercase;
-  }
-
   .schedule-card h3 {
     margin: 0.3rem 0 0;
     font-size: clamp(1.2rem, 2vw, 1.65rem);
@@ -1723,7 +955,7 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
 
   table {
     width: 100%;
-    min-width: 760px;
+    table-layout: auto;
     border-collapse: collapse;
   }
 
@@ -1763,7 +995,7 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    min-width: 240px;
+
   }
 
   .time-list span {
@@ -1777,30 +1009,6 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     font-family: var(--font-mono);
     font-size: 0.82rem;
     font-weight: 700;
-  }
-
-  .itinerary-list {
-    display: grid;
-    gap: 0.35rem;
-    min-width: 320px;
-  }
-
-  .itinerary-list span {
-    position: relative;
-    padding-left: 1rem;
-    color: var(--color-text);
-    line-height: 1.45;
-  }
-
-  .itinerary-list span::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.68em;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--color-aux-2);
   }
 
   .fare-value {
@@ -1820,8 +1028,7 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
   }
 
   @media (max-width: 900px) {
-    .apt-hero__grid,
-    .ferry-notes__grid {
+    .apt-hero__grid {
       grid-template-columns: 1fr;
     }
 
@@ -1840,12 +1047,6 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
 
     .operator-sticky-label {
       top: 76px;
-    }
-
-    .ferry-grid,
-    .tourist-note-grid,
-    .operator-highlights {
-      grid-template-columns: 1fr;
     }
   }
 
@@ -1877,13 +1078,36 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     }
 
     table {
-      min-width: 680px;
+      table-layout: fixed;
     }
 
-    th,
-    td {
-      padding: 0.8rem;
+    .time-list {
+      gap: .2rem;
     }
+
+    .time-list span {
+      min-height: 1.5rem;
+      padding: .12rem .25rem;
+      font-size: .73rem;
+    }
+
+    th {
+      font-size: .64rem;
+    }
+
+    td {
+      font-size: .85rem;
+      overflow-wrap: anywhere;
+    }
+
+    .fare-value {
+      padding: .15rem .2rem;
+    }
+
+    .schedule-card td, .schedule-card th {
+      padding: .65rem .35rem;
+    }
+
   }
 
   /* Ferry FAQ (same pattern as the bus timetables FAQ) */
@@ -1955,40 +1179,6 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     border-top: 1px solid var(--color-border);
   }
 
-  /* Quick answer (first answer block after the hero) */
-  .quick-answer {
-    padding: 3.5rem 0 0;
-  }
-
-  .quick-answer__box {
-    display: grid;
-    gap: 0.4rem;
-    max-width: 52rem;
-    padding: 1.6rem 1.8rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-card);
-    box-shadow: var(--shadow-soft);
-  }
-
-  .quick-answer__title {
-    margin: 0 0 0.4rem;
-    font-size: clamp(1.45rem, 2.6vw, 1.95rem);
-    line-height: 1.2;
-  }
-
-  .quick-answer__box p {
-    margin: 0;
-    color: var(--color-text);
-    line-height: 1.7;
-  }
-
-  .quick-answer__box .quick-answer__date {
-    margin-top: 0.5rem;
-    color: var(--color-text-muted);
-    font-size: 0.85rem;
-  }
-
   /* While you're here: cross-links */
   .next-links__heading {
     margin-bottom: 2rem;
@@ -2034,13 +1224,4 @@ const splitItinerary = (value) => value.split(/\s*;\s*/).filter(Boolean)
     line-height: 1.55;
   }
 
-  @media (max-width: 640px) {
-    .quick-answer {
-      padding-top: 2.5rem;
-    }
-
-    .quick-answer__box {
-      padding: 1.3rem 1.25rem;
-    }
-  }
 </style>
