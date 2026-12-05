@@ -153,7 +153,7 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
     const policy = root.querySelector<HTMLElement>('[data-policy]')!
     const actionButton = root.querySelector<HTMLButtonElement>('[data-action]')!
     const backLinks = document.querySelectorAll<HTMLAnchorElement>('[data-back-link]')
-    const picker = attachDatePicker({ from: fromInput, to: toInput, anchor: form })
+    const picker = attachDatePicker({ from: fromInput, to: toInput, anchor: form, compact: true })
 
     let calendar: Calendar | null = null
     let current: Quote | null = null
@@ -413,7 +413,7 @@ const guestOptions = Array.from({ length: maxGuests }, (_, i) => i + 1)
     background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
   }
 
   .bp__title {

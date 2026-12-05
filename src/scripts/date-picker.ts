@@ -12,6 +12,8 @@ export type DatePickerOptions = {
   to?: HTMLInputElement
   /** Element the desktop popover lines up under (defaults to the trigger's field). */
   anchor?: HTMLElement
+  /** One-month desktop popover that opens without scrolling the page. */
+  compact?: boolean
   /** Titles of the two slots in the picker header. */
   labels?: { from: string; to?: string }
   /** Text for an empty trigger. */
@@ -118,15 +120,15 @@ export function attachDatePicker(opts: DatePickerOptions): DatePicker {
   const tag = range ? 'calendar-range' : 'calendar-date'
   const cal = document.createElement(tag) as CalendarEl
   cal.className = 'dp__cal'
-  cal.setAttribute('months', '2')
+  cal.setAttribute('months', opts.compact ? '1' : '2')
   cal.setAttribute('page-by', 'single')
   cal.setAttribute('first-day-of-week', '1')
   cal.setAttribute('locale', 'en-GB')
   cal.setAttribute('format-weekday', 'short')
   const months = h('div', { class: 'dp__months' },
     document.createElement('calendar-month'),
-    Object.assign(document.createElement('calendar-month'), { offset: 1 }),
   )
+  if (!opts.compact) months.append(Object.assign(document.createElement('calendar-month'), { offset: 1 }))
   cal.append(icon('caret-left', 'previous'), icon('caret-right', 'next'), months)
 
   const slot = (name: 'from' | 'to', label: string) =>
@@ -150,6 +152,7 @@ export function attachDatePicker(opts: DatePickerOptions): DatePicker {
     h('div', { class: 'dp__foot' }, count, h('span', { class: 'dp__actions' }, clearBtn, doneBtn)),
   )
   const root = h('div', { class: 'dp', id, role: 'dialog', 'aria-label': range ? 'Choose dates' : 'Choose a date' }, panel)
+  root.classList.toggle('dp--compact', Boolean(opts.compact))
   const canPopover = typeof root.showPopover === 'function'
   if (canPopover) root.popover = 'manual'
   ;(from.closest('dialog') ?? document.body).append(root)
@@ -203,7 +206,7 @@ export function attachDatePicker(opts: DatePickerOptions): DatePicker {
 
   function layout() {
     const wide = desktop.matches
-    cal.months = wide ? 2 : 1
+    cal.months = wide && !opts.compact ? 2 : 1
     root.classList.toggle('dp--sheet', !wide)
     if (!wide) {
       root.style.removeProperty('top')
@@ -256,7 +259,7 @@ export function attachDatePicker(opts: DatePickerOptions): DatePicker {
     root.classList.remove('is-open')
     if (canPopover && !root.matches(':popover-open')) root.showPopover()
     root.classList.add('is-shown')
-    makeRoom()
+    if (!opts.compact) makeRoom()
     layout()
     if (!desktop.matches) document.documentElement.classList.add('dp-lock')
     requestAnimationFrame(() => {

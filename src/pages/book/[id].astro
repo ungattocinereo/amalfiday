@@ -36,11 +36,13 @@ const schema = {
     <div class="container">
       <a class="book__back" href="/apartments/#direct" data-back-link>← All apartments</a>
 
+      <header class="book__heading">
+        <h1 class="book__title">{apartment.name}</h1>
+        <p class="book__meta">Atrani, Amalfi Coast · {guestsText}</p>
+      </header>
+
       <div class="book__grid">
         <div class="book__main">
-          <h1 class="book__title">{apartment.name}</h1>
-          <p class="book__meta">Atrani, Amalfi Coast · {guestsText}</p>
-
           <div class="book__media" data-book-gallery>
             {apartment.gallery.map((src, idx) => (
               <img
@@ -123,10 +125,16 @@ const schema = {
     color: var(--color-accent);
   }
 
+  .book__heading {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
   .book__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 30vw, 24rem);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
     align-items: start;
   }
 
