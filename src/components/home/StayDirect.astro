@@ -196,7 +196,9 @@ const apartments = [...DIRECT_APARTMENTS].sort((a, b) => {
   .sd-card__rate {
     position: absolute;
     right: 0.75rem;
-    bottom: 0.75rem;
+    bottom: -0.625rem;
+    transform: rotate(3deg) scale(0.9);
+    transform-origin: bottom right;
     white-space: nowrap;
     color: #fff;
     font-size: 0.78rem;
@@ -255,6 +257,6 @@ const apartments = [...DIRECT_APARTMENTS].sort((a, b) => {
     .stay-direct__grid > li:nth-child(n) { grid-column: auto; margin: 0; }
     .sd-card__photo { height: auto; aspect-ratio: 2.45; }
     .stay-direct__feature .sd-card__photo { aspect-ratio: 1.98; }
-    .sd-card__rate { right: 0.625rem; bottom: 0.625rem; }
+    .sd-card__rate { right: 0.625rem; }
   }
 </style>
