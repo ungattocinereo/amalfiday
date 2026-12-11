@@ -18,15 +18,17 @@ Nothing is changed without --apply. Dates are only ever copied from the SITA
 catalogue or from the PDF itself; a line that cannot be read with certainty is
 skipped and named in the summary.
 
-Run from launchd (see docs/timetables-auto-update.md). All logs, downloads and
-the git worktree used for commits live in the state directory, outside the
-repository checkout.
+Run from launchd (see docs/timetables-auto-update.md). Logs, downloads and
+settings live in the git-ignored folder .timetables/ inside the repository.
+The script reads the site source from origin/main and commits straight on top
+of it, so it never touches the files or the branch checked out in the clone.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import difflib
 import fcntl
 import hashlib
 import html
@@ -52,7 +54,8 @@ REMOTE_FILES_DIR = "/srv/amalfiday/files"
 REMOTE_BACKUP_ROOT = "/home/greg/_backup"
 REMOTE_RUNBOOK = "/home/greg/runbook"
 ASTRO_PAGE = "src/pages/timetables.astro"
-DEFAULT_STATE_DIR = "/Volumes/TimeMachine/code/amalfiday-sita"
+STATE_DIR_NAME = ".timetables"
+SCRIPT_REL = "scripts/timetables-update.py"
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
     "(KHTML, like Gecko) Version/17.0 Safari/605.1.15"
@@ -499,37 +502,73 @@ def runbook_note(text: str) -> str:
 
 # --------------------------------------------------------------------- git
 
-def prepare_worktree(repo: Path, worktree: Path, ref: str = "origin/main") -> str:
+def fetch_main(repo: Path) -> str:
     run([GIT, "-C", str(repo), "fetch", "-q", "origin", "main"], timeout=300)
-    if not (worktree / ".git").exists():
-        run([GIT, "-C", str(repo), "worktree", "prune"], check=False)
-        run([GIT, "-C", str(repo), "worktree", "add", "-q", "--detach",
-             str(worktree), ref], timeout=600)
-    else:
-        # This worktree belongs to the script alone; nothing else edits it.
-        run([GIT, "-C", str(worktree), "checkout", "-q", "--force", "--detach", ref],
-            timeout=600)
-        # Drop leftovers of an earlier `--keep` dry run.
-        run([GIT, "-C", str(worktree), "clean", "-fdq"], check=False)
-    return run([GIT, "-C", str(worktree), "rev-parse", "--short", "HEAD"]).stdout.strip()
+    return run([GIT, "-C", str(repo), "rev-parse", "--short", "origin/main"]).stdout.strip()
 
 
-def commit_and_push(worktree: Path, paths: list[str], message: str) -> str:
-    run([GIT, "-C", str(worktree), "add", "--", *paths])
-    run([GIT, "-C", str(worktree), "commit", "-q", "-m", message])
+def git_show(repo: Path, rel: str) -> str:
+    """Text of a file as it is on origin/main."""
+    return run([GIT, "-C", str(repo), "show", f"origin/main:{rel}"]).stdout
+
+
+def build_commit(repo: Path, state: Path, files: dict, message: str) -> str:
+    """Create a commit on top of origin/main without a checkout. Returns its id."""
+    author = run([GIT, "-C", str(repo), "log", "-1", "--format=%an%n%ae", "origin/main"]).stdout.split("\n")
+    env = dict(os.environ, GIT_INDEX_FILE=str(state / "tmp" / "commit-index"),
+               GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
+               GIT_COMMITTER_NAME=author[0], GIT_COMMITTER_EMAIL=author[1])
+
+    def git(*args, input_text=None):
+        proc = subprocess.run([GIT, "-C", str(repo), *args], input=input_text, env=env,
+                              capture_output=True, text=True, timeout=300)
+        if proc.returncode != 0:
+            raise RuntimeError(f"git {args[0]} failed: {proc.stderr.strip()[-300:]}")
+        return proc.stdout.strip()
+
+    try:
+        git("read-tree", "origin/main")
+        for rel, content in files.items():
+            blob = git("hash-object", "-w", "--stdin", input_text=content)
+            git("update-index", "--add", "--cacheinfo", f"100644,{blob},{rel}")
+        tree = git("write-tree")
+        return git("commit-tree", tree, "-p", "origin/main", "-m", message)
+    finally:
+        Path(env["GIT_INDEX_FILE"]).unlink(missing_ok=True)
+
+
+def commit_and_push(repo: Path, state: Path, files: dict, message: str,
+                    page_before: str) -> str:
     for attempt in (1, 2, 3):
-        proc = run([GIT, "-C", str(worktree), "push", "-q", "origin", "HEAD:main"],
+        commit = build_commit(repo, state, files, message)
+        proc = run([GIT, "-C", str(repo), "push", "-q", "origin", f"{commit}:refs/heads/main"],
                    check=False, timeout=300)
         if proc.returncode == 0:
-            return run([GIT, "-C", str(worktree), "rev-parse", "--short", "HEAD"]).stdout.strip()
+            run([GIT, "-C", str(repo), "fetch", "-q", "origin", "main"], check=False, timeout=300)
+            return commit[:7]
         log(f"push attempt {attempt} failed: {proc.stderr.strip()[-300:]}")
         time.sleep(10 * attempt)
-        run([GIT, "-C", str(worktree), "fetch", "-q", "origin", "main"], check=False, timeout=300)
-        rebase = run([GIT, "-C", str(worktree), "rebase", "-q", "origin/main"], check=False)
-        if rebase.returncode != 0:
-            run([GIT, "-C", str(worktree), "rebase", "--abort"], check=False)
-            break
+        fetch_main(repo)
+        if git_show(repo, ASTRO_PAGE) != page_before:
+            break  # the page changed on main meanwhile; the next run starts afresh
     raise RuntimeError("git push to main failed")
+
+
+def self_update(repo: Path) -> None:
+    """Keep the copy that launchd runs in step with the one on main."""
+    me = Path(__file__).resolve()
+    if me.parent.name != STATE_DIR_NAME:
+        return
+    try:
+        latest = git_show(repo, SCRIPT_REL)
+        if latest.strip() and latest != me.read_text(encoding="utf-8"):
+            compile(latest, SCRIPT_REL, "exec")
+            tmp = me.with_suffix(".new")
+            tmp.write_text(latest, encoding="utf-8")
+            os.replace(tmp, me)
+            log("script copy updated from origin/main (used from the next run)")
+    except Exception as exc:
+        log(f"script copy not updated: {exc}")
 
 
 # ------------------------------------------------------------------ notices
@@ -571,7 +610,7 @@ def read_notices(state_dir: Path, fixture_dir: Path | None, remember: bool) -> l
 # timetables, a booking form). None of that can be republished automatically
 # without guessing, so this part never edits the site: it compares the
 # operators' sources with what they were when the page was last brought up to
-# date (the baseline in <state>/ferry-baseline.json) and tells Greg what moved.
+# date (the baseline in .timetables/ferry-baseline.json) and tells Greg what moved.
 
 FERRY_PAGE = "src/pages/ferry-timetables.astro"
 GRASSI_URL = "https://www.grassiboatpositano.com/en/ferry-tickets"
@@ -588,12 +627,12 @@ def page_text(body: bytes) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
 
 
-def ferry_data_file(worktree: Path, ferry_page: str) -> tuple[str, str]:
+def ferry_data_file(repo: Path, ferry_page: str) -> tuple[str, str]:
     m = re.search(r"from '\.\./data/(ferry-[\w-]+)'", ferry_page)
     if not m:
         raise RuntimeError("ferry page no longer imports ../data/ferry-*")
     rel = f"src/data/{m.group(1)}.ts"
-    return rel, (worktree / rel).read_text(encoding="utf-8")
+    return rel, git_show(repo, rel)
 
 
 def ferry_sources(ferry_page: str, data: str) -> dict:
@@ -730,9 +769,9 @@ def ferry_page_dates(ferry_page: str, data: str, today: dt.date) -> list[str]:
     return notes
 
 
-def check_ferries(state: Path, worktree: Path, ferry_page: str, today: dt.date,
+def check_ferries(state: Path, repo: Path, ferry_page: str, today: dt.date,
                   write_baseline: bool, accept: bool) -> list[str]:
-    rel, data = ferry_data_file(worktree, ferry_page)
+    rel, data = ferry_data_file(repo, ferry_page)
     result = ferry_sources(ferry_page, data)
     snap, problems = result["snap"], result["problems"]
     log("ferries: %d source fingerprints, %d unreadable" % (len(snap), len(problems)))
@@ -832,7 +871,7 @@ def describe(cfg: dict, facts: dict, pdf_changed: bool) -> str:
 
 
 def use_state_venv(state: Path) -> None:
-    """Make packages from <state>/venv importable when started by the system Python.
+    """Make packages from .timetables/venv importable when started by the system Python.
 
     launchd starts /opt/homebrew/bin/python3 directly: macOS privacy rules stop
     launchd from running a shell or an interpreter that lives on the external disk.
@@ -849,26 +888,24 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--apply", action="store_true",
                         help="really upload, commit and push (default: dry run)")
-    parser.add_argument("--state-dir", default=os.environ.get("SITA_STATE_DIR", DEFAULT_STATE_DIR))
+    parser.add_argument("--state-dir", default=os.environ.get("TIMETABLES_STATE_DIR"),
+                        help="default: .timetables/ in the repository")
     parser.add_argument("--fixture-dir", default=None,
                         help="dry run only: read cat<N>.html / avvisi.html from this folder "
                              "instead of the SITA site (for testing)")
     parser.add_argument("--no-notify", action="store_true", help="do not send the summary")
-    parser.add_argument("--ref", default="origin/main",
-                        help="dry run only: read the site source from this git ref")
-    parser.add_argument("--keep", action="store_true",
-                        help="dry run only: leave the would-be page edits in <state>/worktree "
-                             "so the pages can be built and looked at")
     parser.add_argument("--accept-ferries", action="store_true",
                         help="record today's ferry sources as the new baseline "
                              "(after the ferry page was brought up to date by hand)")
     parser.add_argument("--launchd", action="store_true",
-                        help="send all output to <state>/logs/launchd.log (used by the launchd job)")
+                        help="send all output to .timetables/logs/launchd.log (used by the launchd job)")
     args = parser.parse_args()
-    if args.apply and (args.fixture_dir or args.keep or args.ref != "origin/main"):
-        parser.error("--fixture-dir, --ref and --keep work only without --apply")
+    if args.apply and args.fixture_dir:
+        parser.error("--fixture-dir works only without --apply")
 
-    state = Path(args.state_dir)
+    here = Path(__file__).resolve().parent
+    default_state = here if here.name == STATE_DIR_NAME else here.parent / STATE_DIR_NAME
+    state = Path(args.state_dir) if args.state_dir else default_state
     if not state.is_dir():
         print(f"state dir {state} is missing (is the disk mounted?)", file=sys.stderr)
         return 2
@@ -908,11 +945,10 @@ def main() -> int:
         common = run([GIT, "-C", str(Path(__file__).resolve().parent), "rev-parse",
                       "--path-format=absolute", "--git-common-dir"]).stdout.strip()
         repo = Path(common).parent
-        worktree = state / "worktree"
-        base = prepare_worktree(repo, worktree, args.ref)
-        log(f"worktree at {args.ref} {base}")
-        page_path = worktree / ASTRO_PAGE
-        page_before = page_path.read_text(encoding="utf-8")
+        base = fetch_main(repo)
+        log(f"site source: origin/main {base}")
+        self_update(repo)
+        page_before = git_show(repo, ASTRO_PAGE)
 
         catalogue, pages = read_catalogue(fixture)
         log(f"catalogue: {pages} pages, {len(catalogue)} lines")
@@ -979,10 +1015,9 @@ def main() -> int:
         if updated or uploads:
             diff_text = ""
             if updated:
-                page_path.write_text(page_after, encoding="utf-8")
-                (worktree / release_rel).write_text(
-                    json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-                diff_text = run([GIT, "-C", str(worktree), "diff", "--", ASTRO_PAGE]).stdout
+                diff_text = "".join(difflib.unified_diff(
+                    page_before.splitlines(keepends=True), page_after.splitlines(keepends=True),
+                    "a/" + ASTRO_PAGE, "b/" + ASTRO_PAGE))
                 changed_lines = sum(1 for l in diff_text.splitlines()
                                     if l.startswith("+") and not l.startswith("+++"))
                 if changed_lines > 4 * len(LINES) + 3:
@@ -994,11 +1029,6 @@ def main() -> int:
                     json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
                 log("dry run: would upload %s" % [u[1] for u in uploads])
                 print("\n--- dry-run diff of timetables.astro ---\n" + (diff_text or "(no page changes)\n"))
-                if args.keep and updated:
-                    log(f"dry run: page edits kept in {worktree} (--keep)")
-                else:
-                    run([GIT, "-C", str(worktree), "checkout", "-q", "--", ASTRO_PAGE])
-                    (worktree / release_rel).unlink(missing_ok=True)
                 if uploads:
                     out.append("Файлы, которые были бы заменены на сервере: "
                                + ", ".join(u[1] for u in uploads))
@@ -1011,10 +1041,13 @@ def main() -> int:
                     lines_txt = ", ".join(r["line"] for r in routes if not r["unchanged"])
                     try:
                         commit = commit_and_push(
-                            worktree, [ASTRO_PAGE, release_rel],
+                            repo, state,
+                            {ASTRO_PAGE: page_after,
+                             release_rel: json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"},
                             f"fix(timetables): SITA bus update {today.isoformat()} (lines {lines_txt})\n\n"
                             "Automatic weekly check by scripts/timetables-update.py. PDFs are "
-                            "replaced on the server in /srv/amalfiday/files.")
+                            "replaced on the server in /srv/amalfiday/files.",
+                            page_before)
                         log(f"pushed {commit} to main")
                     except Exception as exc:
                         exit_code = 1
@@ -1068,8 +1101,8 @@ def main() -> int:
         for w in warnings:
             out.append("Внимание: " + w)
         try:
-            ferry_page = (worktree / FERRY_PAGE).read_text(encoding="utf-8")
-            out.extend(check_ferries(state, worktree, ferry_page, today,
+            ferry_page = git_show(repo, FERRY_PAGE)
+            out.extend(check_ferries(state, repo, ferry_page, today,
                                      write_baseline=args.apply or args.accept_ferries,
                                      accept=args.accept_ferries))
         except Exception as exc:

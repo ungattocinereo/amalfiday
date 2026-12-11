@@ -32,7 +32,7 @@ timetables, a booking form), so the script does not edit it. Each run it:
   fares PDF) with the operators' current files;
 - fingerprints the operators' sources (Grassi poster list, Travelmar PDF list
   and files, the NLG route pages linked from the page, Alicost's schedule data)
-  and reports what differs from `<state>/ferry-baseline.json`;
+  and reports what differs from `.timetables/ferry-baseline.json`;
 - reports dates on our own page that have passed or end within 21 days
   ("through 31 December 2026", tables titled with a past date).
 
@@ -57,17 +57,24 @@ After the ferry page has been brought up to date by hand, run the script with
 
 ## Where things live on the Mac mini
 
-Everything except the launchd plist is on the external disk:
+Everything except the launchd plist is inside the repository clone, in the
+git-ignored folder `.timetables/`:
 
 | Path | Purpose |
 | --- | --- |
 | `/Volumes/TimeMachine/code/amalfiday` | repository clone |
-| `/Volumes/TimeMachine/code/amalfiday-sita/worktree` | detached git worktree at `origin/main`, used only by the script for its commits |
-| `…/amalfiday-sita/venv` | Python packages (`pypdf`) |
-| `…/amalfiday-sita/logs` | `launchd.log` and monthly logs |
-| `…/amalfiday-sita/runs`, `last-summary.txt` | summaries, dry-run diffs |
-| `…/amalfiday-sita/notify.json` | optional, how to send the summary (not in git) |
-| `~/Library/LaunchAgents/day.amalfi.timetables-update.plist` | the schedule (copy kept in `…/amalfiday-sita/launchd/`) |
+| `.timetables/timetables-update.py` | the copy launchd runs; it refreshes itself from `origin/main` after each fetch |
+| `.timetables/venv` | Python packages (`pypdf`) |
+| `.timetables/logs` | `launchd.log` and monthly logs |
+| `.timetables/runs`, `last-summary.txt` | summaries, dry-run diffs |
+| `.timetables/notify.json` | how to send the summary (not in git) |
+| `.timetables/ferry-baseline.json`, `seen-notices.json` | what the ferry sources and SITA notices looked like last time |
+| `~/Library/LaunchAgents/day.amalfi.timetables-update.plist` | the schedule |
+
+The script reads the site source with `git show origin/main:…` and builds its
+commit directly on top of `origin/main` (no checkout), then pushes it. The
+branch and files checked out in the clone are never read or changed, so other
+work in the clone does not interfere with the weekly run.
 
 launchd starts `/opt/homebrew/bin/python3` directly. macOS privacy rules stop a
 launchd job from starting a shell on the external disk or writing its own log
@@ -76,13 +83,11 @@ there, so the plist has no `StandardOutPath`; the script opens the log itself.
 ## Commands
 
 ```bash
-S=/Volumes/TimeMachine/code/amalfiday-sita
+cd /Volumes/TimeMachine/code/amalfiday
 # dry run: changes nothing, prints the would-be diff and summary
-$S/venv/bin/python -B scripts/timetables-update.py --no-notify
-# dry run that leaves the would-be page edits in $S/worktree to build and look at
-$S/venv/bin/python -B scripts/timetables-update.py --no-notify --keep
+/opt/homebrew/bin/python3 -B .timetables/timetables-update.py --no-notify
 # real run by hand
-$S/venv/bin/python -B $S/worktree/scripts/timetables-update.py --apply
+/opt/homebrew/bin/python3 -B .timetables/timetables-update.py --apply
 # run the scheduled job now / switch the schedule off
 launchctl kickstart gui/$(id -u)/day.amalfi.timetables-update
 launchctl bootout gui/$(id -u)/day.amalfi.timetables-update
