@@ -54,7 +54,7 @@ const heroStats = [
 
 const introParagraphs = [
   'These official SITA Sud PDF copies were refreshed on November 25, 2026. Each card shows the update date recorded inside the PDF and, separately, the start date printed in the timetable. Check the weekday, holiday and school-day symbols before travelling.',
-  'The SITA listing dates show how long each file is listed as valid in the official catalogue. Lines 5110 and 5120 share one combined PDF whose header runs from November 9, 2026 to March 21, 2027, while the catalogue lists it until December 31, 2026. Service notices may change individual departures before a new PDF is published.',
+  'Each card also shows the period printed in the PDF header, where SITA prints one, and how long the file is listed as valid in the official SITA catalogue. The two can differ: a listing is often extended while the same PDF stays in force. Service notices may change individual departures before a new PDF is published.',
 ]
 
 const timetables = [
@@ -65,6 +65,7 @@ const timetables = [
     via: 'Via Maiori & Vietri sul Mare',
     pdfUpdated: '2026-11-10',
     timetableFrom: '2026-11-09',
+    timetableUntil: '2027-03-21',
     validity: 'SITA listing: until December 31, 2026',
     route: ['Amalfi', 'Atrani', 'Minori', 'Maiori', 'Cetara', 'Vietri sul Mare', 'Salerno'],
     link: '/files/BUS-5120-AMALFI-MAIORI-SALERNO.pdf',
@@ -76,6 +77,7 @@ const timetables = [
     via: 'Via Ravello & Pontone',
     pdfUpdated: '2026-11-10',
     timetableFrom: '2026-11-09',
+    timetableUntil: '2027-03-21',
     validity: 'SITA listing: until December 31, 2026',
     route: [
       'Scala',
@@ -96,6 +98,7 @@ const timetables = [
     via: 'Via Agerola & Castellammare',
     pdfUpdated: '2026-10-30',
     timetableFrom: '2026-11-02',
+    timetableUntil: null,
     validity: 'SITA listing: until December 31, 2026',
     route: ['Amalfi', 'Conca', 'Furore', 'Agerola', 'Pimonte', 'Gragnano', 'Castellammare', 'Napoli'],
     link: 'https://amalfi.day/files/BUS-5080-AMALFI-AGEROLA-GRAGNANO-CASTELLAMMARE-NAPOLI.pdf',
@@ -107,6 +110,7 @@ const timetables = [
     via: 'Via Vietri sul Mare & Nocera',
     pdfUpdated: '2026-08-11',
     timetableFrom: null,
+    timetableUntil: null,
     validity: 'SITA listing: until December 31, 2026',
     route: [
       'Amalfi',
@@ -128,6 +132,7 @@ const timetables = [
     via: 'Via Tramonti & Nocera',
     pdfUpdated: '2026-10-28',
     timetableFrom: '2026-11-02',
+    timetableUntil: null,
     validity: 'SITA listing: until December 31, 2026',
     route: [
       'Maiori',
@@ -148,6 +153,7 @@ const timetables = [
     via: 'Via Praiano & Positano',
     pdfUpdated: '2026-11-10',
     timetableFrom: '2026-11-09',
+    timetableUntil: null,
     validity: 'SITA listing: until December 31, 2026',
     route: [
       'Amalfi',
@@ -459,7 +465,9 @@ const timetablesJsonLd = [
               <span class="timetable-chip timetable-chip--date">
                 <i class="ph ph-calendar-blank" aria-hidden="true"></i>
                 <span>
-                  {line.timetableFrom ? (
+                  {line.timetableFrom && line.timetableUntil ? (
+                    <>Timetable: <time datetime={line.timetableFrom}>{formatPdfDate(line.timetableFrom)}</time> to <time datetime={line.timetableUntil}>{formatPdfDate(line.timetableUntil)}</time></>
+                  ) : line.timetableFrom ? (
                     <>Timetable from: <time datetime={line.timetableFrom}>{formatPdfDate(line.timetableFrom)}</time></>
                   ) : 'Timetable start date not stated in PDF'}
                 </span>
