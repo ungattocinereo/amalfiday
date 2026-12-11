@@ -101,18 +101,9 @@ export const operators: Operator[] = [
   {
     id: 'positano-jet',
     name: 'Positano Jet',
-    summary: 'The booking calendar showed sailings between Amalfi, Positano and Capri on 5 and 12 December. On 12 December a morning boat also leaves Salerno Manfredi. The 5 December table lists departures still offered around midday. For travel after 12 December, check your exact date with the operator.',
+    summary: 'Positano Jet has no regular winter timetable. Its booking calendar lists sailings between Amalfi, Positano and Capri on Saturday 12 December, with a morning boat from Salerno Manfredi. For any other day, check your exact date with the operator.',
     sources: [['Check a sailing date', 'https://booking.positanojet.it/?lang=en']],
     tables: [
-      {
-        title: 'Saturday 5 December · afternoon',
-        headers: bothWays,
-        rows: [
-          ['Amalfi → Positano', '13:20, 16:25', '15:55'],
-          ['Amalfi → Capri', '13:20', '15:10'],
-          ['Positano → Capri', '14:00', '15:10'],
-        ],
-      },
       {
         title: 'Saturday 12 December',
         headers: bothWays,
@@ -164,7 +155,7 @@ export const operators: Operator[] = [
   {
     id: 'alicost',
     name: 'Alicost',
-    summary: 'Valid through 31 December 2026. Friday boats use Masuccio pier in Salerno. On the other six days the morning boat leaves from Molo Manfredi.',
+    summary: 'Alicost has published these sailings through 31 December 2026 and has not yet announced January. Friday boats use Masuccio pier in Salerno. On the other six days the morning boat leaves from Molo Manfredi.',
     sources: [
       ['Capri timetable', alicost + 'aliscafi-per-capri/?year=2026'],
       ['Positano timetable', alicost + 'traghetti-veloci-per-positano/?year=2026'],
@@ -204,3 +195,94 @@ export const operators: Operator[] = [
     ],
   },
 ]
+
+export type OperatorStatus = 'daily' | 'limited' | 'dated' | 'paused'
+
+export interface OperatorCard {
+  image: string
+  imageAlt: string
+  imagePosition?: string
+  status: OperatorStatus
+  statusLabel: string
+  /** What the timetable on this page covers, shown on the card. */
+  validLabel: string
+  /** Last day (Europe/Rome) the published sailings cover. After it the card is marked as ended. */
+  validUntil?: string
+  serves: string[]
+  /** Monday to Sunday. Empty string = no sailings that day. */
+  week: string[]
+  weekNote: string
+  /** Seasonal routes that are not sailing now. */
+  paused: { route: string; back: string }[]
+}
+
+const everyDay = (label: string) => Array.from({ length: 7 }, () => label)
+
+export const operatorCards: Record<string, OperatorCard> = {
+  travelmar: {
+    image: 'travelmar',
+    imageAlt: 'Paper-cut illustration of a Travelmar ferry moored below Atrani',
+    status: 'daily',
+    statusLabel: 'Sailing daily',
+    validLabel: 'December timetable',
+    serves: ['Salerno', 'Cetara', 'Maiori', 'Amalfi', 'Positano'],
+    week: everyDay('Coast'),
+    weekNote: 'Every day, Salerno to Positano',
+    paused: [{ route: 'Minori, Vietri sul Mare, Salerno Molo Manfredi', back: 'April 2027' }],
+  },
+  'grassi-junior-ferries': {
+    image: 'grassi-junior',
+    imageAlt: 'Paper-cut illustration of a ferry below a town on the Amalfi Coast',
+    status: 'limited',
+    statusLabel: '4 days a week',
+    validLabel: 'Winter timetable to 14 March 2027',
+    validUntil: '2027-03-14',
+    serves: ['Salerno', 'Cetara', 'Maiori', 'Minori', 'Amalfi', 'Positano', 'Capri'],
+    week: ['', '', '', 'Capri', 'Coast', 'Capri', 'Coast'],
+    weekNote: 'Thu & Sat to Capri · Fri & Sun along the coast',
+    paused: [{ route: 'Summer timetable', back: '15 March 2027' }],
+  },
+  'positano-jet': {
+    image: 'positano-jet',
+    imageAlt: 'Paper-cut illustration of a small ferry off Positano',
+    status: 'dated',
+    statusLabel: 'Selected dates only',
+    validLabel: 'Confirmed for Saturday 12 December',
+    validUntil: '2026-12-12',
+    serves: ['Salerno Manfredi', 'Amalfi', 'Positano', 'Capri'],
+    week: ['', '', '', '', '', '12 Dec', ''],
+    weekNote: 'Saturday 12 December only',
+    paused: [{ route: 'Regular timetable (ended 31 October)', back: 'no dates yet' }],
+  },
+  nlg: {
+    image: 'nlg',
+    imageAlt: 'Paper-cut illustration of a ferry entering a harbour',
+    status: 'limited',
+    statusLabel: 'Weekends only',
+    validLabel: 'Weekend sailings to 31 March 2027',
+    validUntil: '2027-03-31',
+    serves: ['Naples Beverello', 'Sorrento', 'Amalfi', 'Positano'],
+    week: ['', '', '', '', '', 'Naples', 'Naples · Sorrento'],
+    weekNote: 'Sat & Sun from Naples · Sun from Sorrento',
+    paused: [
+      { route: 'Daily Sorrento boats, Capri from Amalfi and Positano', back: '1 April 2027' },
+      { route: 'Salerno Manfredi and Castellammare to Amalfi', back: 'no dates yet' },
+    ],
+  },
+  alicost: {
+    image: 'alicost',
+    imageAlt: 'Paper-cut illustration of an Alicost ferry at sea',
+    status: 'daily',
+    statusLabel: 'Sailing daily',
+    validLabel: 'Published to 31 December 2026',
+    validUntil: '2026-12-31',
+    serves: ['Salerno', 'Cetara', 'Maiori', 'Minori', 'Amalfi', 'Positano', 'Capri'],
+    week: ['Capri', 'Capri', 'Capri', 'Capri', 'Positano', 'Capri', 'Capri'],
+    weekNote: 'Capri and Positano daily · Friday boats run a separate Positano route',
+    paused: [
+      { route: 'Ischia and Procida', back: '2 April 2027' },
+      { route: 'Sorrento', back: 'no dates yet' },
+      { route: 'January sailings', back: 'not announced' },
+    ],
+  },
+}
