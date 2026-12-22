@@ -221,6 +221,7 @@ const { hourly } = TAXI_RULES
         rows.push(`Car, one way: €${quote.base}`)
         if (quote.night) rows.push(`Night or early pickup: +€${quote.night}`)
       }
+      if (quote.day) rows.push(`${quote.dayLabel}: +€${quote.day}`)
       if (quote.card) rows.push(`Card payment: +€${quote.card}`)
       for (const text of rows) {
         const li = document.createElement('li')

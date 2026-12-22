@@ -50,6 +50,33 @@ export function isNight(time, rules = TAXI_RULES) {
   return from > to ? t >= from || t < to : t >= from && t < to
 }
 
+function coversDate(rule, date) {
+  const p = parseDate(date)
+  if (!p) return false
+  const { weekdays, dates, season } = rule
+  if (!weekdays && !dates && !season) return false
+  const monthDay = date.trim().slice(5)
+  if (weekdays && !weekdays.includes(p.wd)) return false
+  if (dates && !dates.includes(monthDay) && !dates.includes(date.trim())) return false
+  if (season) {
+    const { from, to } = season
+    const inside = from <= to ? monthDay >= from && monthDay <= to : monthDay >= from || monthDay <= to
+    if (!inside) return false
+  }
+  return true
+}
+
+/** Extra for a dearer day on top of `base`: the dearest matching rule, or { amount: 0, label: '' }. */
+export function daySurcharge(date, base, rules = TAXI_RULES) {
+  let best = { amount: 0, label: '' }
+  for (const rule of rules.days ?? []) {
+    if (!coversDate(rule, date)) continue
+    const amount = (rule.add ?? 0) + Math.round((base * (rule.pct ?? 0)) / 100)
+    if (amount > best.amount) best = { amount, label: rule.label }
+  }
+  return best
+}
+
 /** 'sedan' | 'van' | null (too many people or bags for one car). */
 export function pickVehicle(passengers, bags, rules = TAXI_RULES) {
   if (passengers < 1) return null
@@ -68,8 +95,8 @@ const withCard = (amount, payment, rules) =>
 
 /**
  * Transfer price.
- * input: { from, to, time, adults, children, bags, payment: 'cash' | 'card' }
- * → { ok: true, vehicle, base, night, card, total, estimate } or { ok: false, reason }
+ * input: { from, to, date, time, adults, children, bags, payment: 'cash' | 'card' }
+ * → { ok: true, vehicle, base, night, day, dayLabel, card, total, estimate } or { ok: false, reason }
  * reason: 'route' (no fare), 'same' (same place), 'size' (needs two cars), 'people' (nobody).
  */
 export function quoteTransfer(input, rules = TAXI_RULES) {
@@ -87,7 +114,8 @@ export function quoteTransfer(input, rules = TAXI_RULES) {
 
   const base = fare[vehicle]
   const night = isNight(input.time, rules) ? rules.night.surcharge : 0
-  const cash = base + night
+  const day = daySurcharge(input.date, base, rules)
+  const cash = base + night + day.amount
   const total = withCard(cash, input.payment, rules)
   return {
     ok: true,
@@ -95,18 +123,22 @@ export function quoteTransfer(input, rules = TAXI_RULES) {
     passengers,
     base,
     night,
+    day: day.amount,
+    dayLabel: day.label,
     card: total - cash,
     total,
     estimate: fare.estimate.includes(vehicle),
   }
 }
 
-/** Driver by the hour. input: { hours, payment } → { ok, hours, perHour, total, estimate } */
+/** Driver by the hour. input: { hours, date, payment } → { ok, hours, perHour, total, estimate } */
 export function quoteHourly(input, rules = TAXI_RULES) {
   const { perHour, minHours, maxHours, estimateMinHours } = rules.hourly
   const hours = Math.min(maxHours, Math.max(minHours, toInt(input.hours, minHours)))
-  const total = withCard(hours * perHour, input.payment, rules)
-  return { ok: true, hours, perHour, total, card: total - hours * perHour, estimate: Boolean(estimateMinHours) }
+  const day = daySurcharge(input.date, hours * perHour, rules)
+  const cash = hours * perHour + day.amount
+  const total = withCard(cash, input.payment, rules)
+  return { ok: true, hours, perHour, day: day.amount, dayLabel: day.label, total, card: total - cash, estimate: Boolean(estimateMinHours) }
 }
 
 export function formatEuro(amount, estimate = false) {
@@ -215,6 +247,7 @@ export function buildTaxiRequest(order, quote) {
   const message = [
     summaryEn(order, quote),
     quote.night ? `Night surcharge included: €${quote.night}` : '',
+    quote.day ? `${quote.dayLabel} surcharge included: €${quote.day}` : '',
     quote.card ? `Card surcharge included: €${quote.card}` : '',
     '',
     '— Ordine per il partner —',
