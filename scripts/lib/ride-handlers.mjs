@@ -219,7 +219,7 @@ export function createRideService({ env, fetchImpl = fetch, clock = Date.now, st
     await notify(
       next,
       wasConfirmed
-        ? `🚫 <b>Клиент отменил подтверждённый заказ ${order.code}.</b> Предупредите водителя: текст готов на странице заказа.`
+        ? `🚫 <b>Клиент отменил подтверждённый заказ ${order.code}.</b> Предупреди водителя: текст готов на странице заказа.`
         : `🚫 Клиент отменил заказ ${order.code}.`,
     )
     return reply(200, guestView(next, now))

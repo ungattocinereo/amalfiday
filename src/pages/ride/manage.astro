@@ -14,7 +14,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
       <p data-notes></p>
 
       <div class="manage__box" data-step="partner">
-        <h2>1. Отправьте партнёру</h2>
+        <h2>1. Отправь партнёру</h2>
         <pre data-partner-text></pre>
         <p><a class="manage__button" data-partner-link target="_blank" rel="noopener noreferrer">Открыть WhatsApp с текстом</a>
           <button type="button" class="manage__plain" data-copy="partner-text">Скопировать</button></p>
@@ -66,10 +66,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
       cancelled: 'отменён клиентом',
     }
     const ERRORS = {
-      unknown_order: 'Заказ не найден. Откройте ссылку из Telegram целиком.',
-      closed: 'Клиент уже отменил этот заказ. Обновите страницу.',
-      invalid: 'Проверьте телефон водителя и цену.',
-      rate_limited: 'Слишком много запросов, подождите минуту.',
+      unknown_order: 'Заказ не найден. Открой ссылку из Telegram целиком.',
+      closed: 'Клиент уже отменил этот заказ. Обнови страницу.',
+      invalid: 'Проверь телефон водителя и цену.',
+      rate_limited: 'Слишком много запросов, подожди минуту.',
     }
     const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`
     let order = null
@@ -91,13 +91,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
       step('confirm').hidden = closed
       $('confirm-title').textContent = next.state === 'confirmed' ? 'Изменить данные' : '2. Партнёр согласился'
       $('confirm-button').textContent = next.state === 'confirmed' ? 'Сохранить' : 'Подтвердить клиенту'
-      $('price-label').textContent = next.estimate ? 'Цена, € (клиент видел примерную, уточните)' : 'Цена, €'
+      $('price-label').textContent = next.estimate ? 'Цена, € (клиент видел примерную, уточни)' : 'Цена, €'
       const fields = { driverPhone: next.driver?.phone, driverName: next.driver?.name, car: next.driver?.car, meeting: next.driver?.meeting, price: next.total }
       for (const [name, value] of Object.entries(fields)) form.elements.namedItem(name).value = value ?? ''
 
       const afterText = next.partnerClientText || next.partnerCancelText
       step('after').hidden = next.purged || (!afterText && !next.guestMessage)
-      $('after-title').textContent = next.state === 'confirmed' ? 'Осталось написать' : next.state === 'cancelled' ? 'Предупредите партнёра' : 'Сообщите клиенту'
+      $('after-title').textContent = next.state === 'confirmed' ? 'Осталось написать' : next.state === 'cancelled' ? 'Предупреди партнёра' : 'Сообщи клиенту'
       $('to-partner').hidden = !afterText
       $('after-text').textContent = afterText
       $('after-link').href = whatsapp(afterText)
@@ -125,11 +125,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
           show(answer)
           $('message').textContent = done
         } else {
-          $('message').textContent = ERRORS[answer.error] ?? 'Сервер не ответил. Попробуйте ещё раз.'
+          $('message').textContent = ERRORS[answer.error] ?? 'Сервер не ответил. Попробуй ещё раз.'
           if (!order) $('title').textContent = 'Заказ не открылся'
         }
       } catch {
-        $('message').textContent = 'Нет связи с сервером. Попробуйте ещё раз.'
+        $('message').textContent = 'Нет связи с сервером. Попробуй ещё раз.'
       } finally {
         for (const b of buttons) b.disabled = false
       }
@@ -147,7 +147,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
           await navigator.clipboard.writeText($(button.dataset.copy).textContent)
           $('message').textContent = 'Скопировано.'
         } catch {
-          $('message').textContent = 'Не удалось скопировать, выделите текст вручную.'
+          $('message').textContent = 'Не удалось скопировать, выдели текст вручную.'
         }
       })
     }
