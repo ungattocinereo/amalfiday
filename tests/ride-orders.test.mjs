@@ -17,6 +17,8 @@ const RIDE = {
   payment: 'cash', name: 'Ann <b>', contact: '+44 7700 900123', notes: 'Child seat', seenTotal: 140, _elapsed_ms: 9000,
 }
 
+const PARTNER = { partner: 'Test Partner', partnerPrice: '111' }
+
 function setup({ file, telegram = () => ({ ok: true, json: async () => ({ result: { message_id: 7 } }) }) } = {}) {
   const calls = []
   const state = { now: NOW, telegram }
@@ -77,10 +79,10 @@ test('order → confirm: the guest gets the driver only after confirmation', asy
   assert.doesNotMatch(managed.partnerText, /7700|Ann/)
   assert.equal(managed.partnerClientText, '')
 
-  const bad = await post('manage', { key: adminKey, action: 'confirm', driverPhone: 'later', price: '140' })
+  const bad = await post('manage', { key: adminKey, action: 'confirm', ...PARTNER, driverPhone: 'later', price: '140' })
   assert.equal(bad.status, 400)
 
-  const confirmed = (await post('manage', { key: adminKey, action: 'confirm', driverPhone: '+39 333 1234567', driverName: 'Mario', price: '140' })).body
+  const confirmed = (await post('manage', { key: adminKey, action: 'confirm', ...PARTNER, driverPhone: '+39 333 1234567', driverName: 'Mario', price: '140' })).body
   assert.match(confirmed.partnerClientText, /\+44 7700 900123/)
   assert.ok(confirmed.guestWhatsapp.startsWith('https://wa.me/447700900123?text='))
   assert.equal(calls.at(-1).method, 'editMessageText')
@@ -101,11 +103,11 @@ test('cancelling a confirmed ride warns Greg and closes the order', async () => 
   const { post, store, calls } = setup()
   const { body } = await post('order', RIDE)
   const key = store.all()[0].adminKey
-  await post('manage', { key, action: 'confirm', driverPhone: '+39 333 1234567', price: 140 })
+  await post('manage', { key, action: 'confirm', ...PARTNER, driverPhone: '+39 333 1234567', price: 140 })
   assert.equal((await post('cancel', { key: body.key })).body.state, 'cancelled')
   assert.match(calls.at(-1).text, /отменил подтверждённый/)
   assert.match((await post('manage', { key })).body.partnerCancelText, /annullato/)
-  assert.equal((await post('manage', { key, action: 'confirm', driverPhone: '+39 333 1234567', price: 140 })).status, 409)
+  assert.equal((await post('manage', { key, action: 'confirm', ...PARTNER, driverPhone: '+39 333 1234567', price: 140 })).status, 409)
 })
 
 test('refuses what the page must not send through', async () => {
@@ -182,4 +184,32 @@ test('a broken order file answers 503 and is left untouched', async () => {
   const res = await service.handle('order', JSON.stringify(RIDE), '1').finally(() => (console.error = error))
   assert.equal(res.status, 503)
   assert.equal(readFileSync(file, 'utf8'), '{broken')
+})
+
+test('settlement: counts driven rides per partner and never reaches the guest or the partner', async () => {
+  const { post, store, state, calls } = setup()
+  const first = await post('order', RIDE, 'a')
+  await post('order', { ...RIDE, contact: 'a@b.co' }, 'b')
+  const [a, b] = store.all().map((o) => o.adminKey)
+  const confirm = (key, extra) => post('manage', { key, action: 'confirm', ...PARTNER, driverPhone: '+39 333 1234567', price: 140, ...extra })
+  assert.equal((await confirm(a, { partnerPrice: 150 })).body.error, 'invalid_partner')
+  assert.equal((await confirm(a, { partner: ' ' })).body.error, 'invalid_partner')
+  const managed = (await confirm(a)).body
+  assert.deepEqual(managed.settlement, [])
+  await confirm(b, { partner: 'test partner', partnerPrice: 121 })
+
+  const guest = JSON.stringify((await post('status', { key: first.body.key })).body)
+  const outgoing = [guest, managed.partnerText, managed.partnerClientText, managed.guestMessage, JSON.stringify(calls)].join()
+  assert.doesNotMatch(outgoing, /Test Partner|partnerPrice|111|settle/)
+
+  state.now = store.all()[0].pickupAt + 1
+  const [group, ...rest] = (await post('manage', { key: a })).body.settlement
+  assert.deepEqual([group.partner, group.total, group.rides.length, rest.length], ['Test Partner', 48, 2, 0])
+
+  const [one, two] = group.rides.map((r) => r.code)
+  const after = (await post('manage', { key: a, action: 'not_driven', codes: [two] })).body.settlement
+  assert.equal(after[0].total, 29)
+  assert.equal((await post('manage', { key: a, action: 'settle', codes: [one, two] })).status, 409)
+  assert.deepEqual((await post('manage', { key: a, action: 'settle', codes: [one] })).body.settlement, [])
+  assert.equal((await confirm(a)).status, 409)
 })

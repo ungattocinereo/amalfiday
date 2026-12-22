@@ -1,7 +1,7 @@
 // Taxi order endpoints (POST JSON only): create, status and cancel for the guest,
 // manage for Greg. Links carry their key after '#', so keys never reach server logs.
 import { getPlace, parseDate, parseTime, quoteHourly, quoteTransfer, summaryEn, formatDateEn, formatDateIt, formatEuro, buildPartnerOrderIt, buildPartnerClientIt, buildPartnerCancelIt } from '../../src/scripts/taxi-quote.mjs'
-import { MAX_LEAD_MS, MIN_LEAD_MS, contactKey, createOrderStore, deadlines, newCode, newKey, ordersFile, publicState, romeToMs } from './ride-orders.mjs'
+import { MAX_LEAD_MS, MIN_LEAD_MS, contactKey, createOrderStore, deadlines, newCode, newKey, ordersFile, publicState, romeToMs, settlement } from './ride-orders.mjs'
 import { clientIp, createRateLimiter } from './rate-limit.mjs'
 
 const MAX_BODY = 10_000
@@ -142,6 +142,10 @@ export function createRideService({ env, fetchImpl = fetch, clock = Date.now, st
     }
   }
 
+  /** Partner names already used, so one partner keeps one spelling. */
+  const partners = () => [...new Set(db().all().map((o) => o.partner).filter(Boolean))]
+
+  // Everything a guest can read. Partner name and price stay in manageView only.
   const guestView = (order, now) => ({
     code: order.code,
     state: publicState(order, now),
@@ -169,6 +173,11 @@ export function createRideService({ env, fetchImpl = fetch, clock = Date.now, st
       driver: order.driver ?? null,
       total: order.price ?? quote.total,
       estimate: quote.estimate,
+      partner: order.partner ?? '',
+      partnerPrice: order.partnerPrice ?? null,
+      partners: partners(),
+      settled: Boolean(order.settledAt),
+      settlement: settlement(db().all(), now),
       guest: { name: r.name ?? '', contact: r.contact ?? '', notes: r.notes ?? '' },
       partnerText: order.purged ? '' : buildPartnerOrderIt(r, quote, { client: false }),
       partnerClientText: order.state === 'confirmed' && !order.purged ? buildPartnerClientIt(r, order.code) : '',
@@ -232,7 +241,15 @@ export function createRideService({ env, fetchImpl = fetch, clock = Date.now, st
       db().setPaused(action === 'pause')
       return reply(200, manageView(order, now))
     }
-    if (order.state === 'cancelled' || order.purged) return fail(409, 'closed')
+    if (action === 'settle' || action === 'not_driven') {
+      const codes = Array.isArray(input.codes) ? input.codes : []
+      const listed = new Set(settlement(db().all(), now).flatMap((g) => g.rides.map((r) => r.code)))
+      const ids = db().all().filter((o) => codes.includes(o.code) && listed.has(o.code)).map((o) => o.id)
+      if (!ids.length || ids.length !== codes.length) return fail(409, 'list_changed')
+      db().updateMany(ids, action === 'settle' ? { settledAt: now } : { notDriven: true })
+      return reply(200, manageView(db().find('id', order.id), now))
+    }
+    if (order.state === 'cancelled' || order.purged || order.settledAt) return fail(409, 'closed')
 
     let patch
     if (action === 'confirm') {
@@ -243,10 +260,14 @@ export function createRideService({ env, fetchImpl = fetch, clock = Date.now, st
         meeting: text(input.meeting, 200),
       }
       const price = Number(input.price)
+      const partnerPrice = Number(input.partnerPrice)
+      const typed = text(input.partner, 80)
+      const partner = partners().find((name) => name.toLowerCase() === typed.toLowerCase()) ?? typed
       if (!isPhone(driver.phone) || !Number.isInteger(price) || price < 1 || price > 5000) return fail(400, 'invalid')
-      patch = { state: 'confirmed', driver, price }
+      if (!partner || !Number.isInteger(partnerPrice) || partnerPrice < 1 || partnerPrice > price) return fail(400, 'invalid_partner')
+      patch = { state: 'confirmed', driver, price, partner, partnerPrice, notDriven: false }
     } else if (action === 'decline') {
-      patch = { state: 'declined', driver: null, price: null }
+      patch = { state: 'declined', driver: null, price: null, partner: null, partnerPrice: null }
     } else {
       return fail(400, 'invalid')
     }

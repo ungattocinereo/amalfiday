@@ -99,6 +99,20 @@ export function purgeOrder(order, now) {
   return { ...order, purged: true, request: { from, to, mode, date, time, payment }, driver: null, telegramMessageId: null }
 }
 
+/** Rides already driven and not yet settled, grouped by partner. `due` is what the partner owes Greg. */
+export function settlement(orders, now) {
+  const groups = new Map()
+  for (const o of orders) {
+    if (o.state !== 'confirmed' || o.pickupAt > now || o.settledAt || o.notDriven || !o.partner) continue
+    const group = groups.get(o.partner) ?? { partner: o.partner, total: 0, rides: [] }
+    const due = o.price - o.partnerPrice
+    group.total += due
+    group.rides.push({ code: o.code, date: o.request.date, price: o.price, partnerPrice: o.partnerPrice, due })
+    groups.set(o.partner, group)
+  }
+  return [...groups.values()]
+}
+
 export const ordersFile = (env) =>
   env.RIDE_ORDERS_FILE || join(env.STATE_DIRECTORY?.split(':')[0] || '.data', 'ride-orders.json')
 
@@ -130,6 +144,10 @@ export function createOrderStore({ file }) {
     update(id, patch) {
       commit({ ...data, orders: data.orders.map((o) => (o.id === id ? { ...o, ...patch } : o)) })
       return data.orders.find((o) => o.id === id)
+    },
+    updateMany(ids, patch) {
+      const chosen = new Set(ids)
+      commit({ ...data, orders: data.orders.map((o) => (chosen.has(o.id) ? { ...o, ...patch } : o)) })
     },
     setPaused: (paused) => commit({ ...data, paused }),
     purge(now) {

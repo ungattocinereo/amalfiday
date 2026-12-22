@@ -69,7 +69,7 @@ Guests search dates on `/apartments/#direct` and get a price quote on `/book/<id
 `/taxi-calculator/` (unlinked) orders a ride through `/api/rides/*`; the guest follows it on `/ride/#<key>`, Greg answers on `/ride/manage/#<key>` from a Telegram card. Greg forwards the Italian text to the partner himself for now.
 
 - `scripts/lib/ride-orders.mjs` — deadlines, states, order file (guest contacts: never in the repo or `dist/`)
-- `scripts/lib/ride-handlers.mjs` — endpoints, Telegram cards, half-minute reminder loop
+- `scripts/lib/ride-handlers.mjs` — endpoints, Telegram cards, reminder loop. Partner name and price are typed on the manage page, stored only in the order file and returned only by `manageView`; keep them out of guest pages, partner texts and Telegram cards
 - `src/data/taxi-fares.mjs`, `src/scripts/taxi-quote.mjs` — client prices, quote rules, Italian texts. Never add partner names or net prices
 - Production setup in `docs/deploy-static.md`
 

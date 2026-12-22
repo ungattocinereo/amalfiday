@@ -27,6 +27,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
         <label>Машина<input name="car" maxlength="80" placeholder="Mercedes, чёрный" /></label>
         <label>Место встречи, по-английски<input name="meeting" maxlength="200" placeholder="Main exit of Salerno station" /></label>
         <label><span data-price-label>Цена, €</span><input name="price" type="number" min="1" max="5000" step="1" required /></label>
+        <label>Партнёр<input name="partner" list="ride-partners" required maxlength="80" /></label>
+        <datalist id="ride-partners"></datalist>
+        <label>Цена партнёра, €<input name="partnerPrice" type="number" min="1" max="5000" step="1" required /></label>
+        <p data-due></p>
         <p><button type="submit" class="manage__button" data-confirm-button>Подтвердить клиенту</button>
           <button type="button" class="manage__plain" data-decline>Машины нет</button></p>
       </form>
@@ -45,6 +49,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
           <p><a class="manage__button" data-guest-link target="_blank" rel="noopener noreferrer">Написать клиенту в WhatsApp</a>
             <button type="button" class="manage__plain" data-copy="guest-text">Скопировать</button></p>
         </div>
+      </div>
+
+      <div class="manage__box" data-step="settlement">
+        <h2>Расчёты с партнёрами</h2>
+        <p data-settlement-empty>Все прошедшие поездки рассчитаны.</p>
+        <div class="manage__groups" data-settlement></div>
       </div>
 
       <p class="manage__pause"><span data-pause-text></span> <button type="button" class="manage__plain" data-pause></button></p>
@@ -67,16 +77,60 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
     }
     const ERRORS = {
       unknown_order: 'Заказ не найден. Открой ссылку из Telegram целиком.',
-      closed: 'Клиент уже отменил этот заказ. Обнови страницу.',
+      closed: 'Этот заказ уже закрыт. Обнови страницу.',
       invalid: 'Проверь телефон водителя и цену.',
+      invalid_partner: 'Укажи партнёра и его цену: она не может быть выше цены клиента.',
+      list_changed: 'Список поездок изменился. Обнови страницу.',
       rate_limited: 'Слишком много запросов, подожди минуту.',
     }
     const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`
     let order = null
 
+    const showDue = () => {
+      const value = (name) => Number(form.elements.namedItem(name).value)
+      const due = value('price') - value('partnerPrice')
+      $('due').textContent = value('price') && value('partnerPrice') && due >= 0 ? `Партнёр вернёт тебе €${due}` : ''
+    }
+    form.addEventListener('input', showDue)
+
+    const el = (tag, text, className = '') => Object.assign(document.createElement(tag), { textContent: text, className })
+
+    /** A button that asks for a second tap before it acts. */
+    const twoTap = (label, run) => {
+      const button = Object.assign(el('button', label, 'manage__plain'), { type: 'button' })
+      let armed = false
+      button.addEventListener('click', () => {
+        if (armed) return run()
+        armed = true
+        button.textContent = 'Нажми ещё раз'
+        window.setTimeout(() => {
+          armed = false
+          button.textContent = label
+        }, 5000)
+      })
+      return button
+    }
+
+    const showSettlement = (groups) => {
+      $('settlement-empty').hidden = groups.length > 0
+      $('settlement').replaceChildren(
+        ...groups.map(({ partner, total, rides }) => {
+          const box = document.createElement('section')
+          box.append(el('h3', `${partner}: €${total}`))
+          for (const ride of rides) {
+            const row = el('p', `${ride.date}, ${ride.code}: клиент €${ride.price}, партнёр €${ride.partnerPrice}, тебе €${ride.due} `)
+            row.append(twoTap('Не состоялась', () => send({ action: 'not_driven', codes: [ride.code] })))
+            box.append(row)
+          }
+          box.append(twoTap(`Получил €${total}`, () => send({ action: 'settle', codes: rides.map((r) => r.code) }, 'Расчёт отмечен.')))
+          return box
+        }),
+      )
+    }
+
     const show = (next) => {
       order = next
-      const closed = next.state === 'cancelled' || next.purged
+      const closed = next.state === 'cancelled' || next.purged || next.settled
       $('title').textContent = `Заказ ${next.code}: ${STATE[next.state]}`
       $('body').hidden = false
       $('summary').textContent = next.summary
@@ -92,8 +146,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
       $('confirm-title').textContent = next.state === 'confirmed' ? 'Изменить данные' : '2. Партнёр согласился'
       $('confirm-button').textContent = next.state === 'confirmed' ? 'Сохранить' : 'Подтвердить клиенту'
       $('price-label').textContent = next.estimate ? 'Цена, € (клиент видел примерную, уточни)' : 'Цена, €'
-      const fields = { driverPhone: next.driver?.phone, driverName: next.driver?.name, car: next.driver?.car, meeting: next.driver?.meeting, price: next.total }
+      const fields = { driverPhone: next.driver?.phone, driverName: next.driver?.name, car: next.driver?.car, meeting: next.driver?.meeting, price: next.total, partner: next.partner || (next.partners.length === 1 ? next.partners[0] : ''), partnerPrice: next.partnerPrice }
       for (const [name, value] of Object.entries(fields)) form.elements.namedItem(name).value = value ?? ''
+      form.querySelector('datalist').replaceChildren(...next.partners.map((value) => Object.assign(document.createElement('option'), { value })))
+      showDue()
+      showSettlement(next.settlement)
 
       const afterText = next.partnerClientText || next.partnerCancelText
       step('after').hidden = next.purged || (!afterText && !next.guestMessage)
@@ -198,6 +255,23 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
     border: 1px solid var(--color-border);
     background: var(--color-bg);
     color: var(--color-text);
+  }
+  .manage__groups :global(h3) {
+    font-size: 1.05rem;
+    margin: 0.6rem 0 0.4rem;
+  }
+  .manage__groups :global(p) {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+  }
+  .manage__groups :global(button) {
+    font: inherit;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
   }
   .manage pre {
     white-space: pre-wrap;
