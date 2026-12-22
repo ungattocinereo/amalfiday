@@ -1,0 +1,308 @@
+---
+// Greg's page for one taxi order, opened from the Telegram card. In Russian on purpose.
+// The admin key is in the URL after '#'. noindex, not in the sitemap. Data: /api/rides/manage.
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout title="Заказ такси" description="Управление заказом." noindex hidePrefooter>
+  <section class="manage container" data-manage lang="ru">
+    <h1 data-title role="status">Загружаю заказ…</h1>
+    <div data-body hidden>
+      <p data-summary></p>
+      <p data-date></p>
+      <p data-guest></p>
+      <p data-notes></p>
+
+      <div class="manage__box" data-step="partner">
+        <h2>1. Отправь партнёру</h2>
+        <pre data-partner-text></pre>
+        <p><a class="manage__button" data-partner-link target="_blank" rel="noopener noreferrer">Открыть WhatsApp с текстом</a>
+          <button type="button" class="manage__plain" data-copy="partner-text">Скопировать</button></p>
+      </div>
+
+      <form class="manage__box" data-step="confirm">
+        <h2 data-confirm-title>2. Партнёр согласился</h2>
+        <label>Телефон водителя<input name="driverPhone" type="tel" required maxlength="40" /></label>
+        <label>Имя водителя<input name="driverName" maxlength="80" /></label>
+        <label>Машина<input name="car" maxlength="80" placeholder="Mercedes, чёрный" /></label>
+        <label>Место встречи, по-английски<input name="meeting" maxlength="200" placeholder="Main exit of Salerno station" /></label>
+        <label><span data-price-label>Цена, €</span><input name="price" type="number" min="1" max="5000" step="1" required /></label>
+        <label>Партнёр<input name="partner" list="ride-partners" required maxlength="80" /></label>
+        <datalist id="ride-partners"></datalist>
+        <label>Цена партнёра, €<input name="partnerPrice" type="number" min="1" max="5000" step="1" required /></label>
+        <p data-due></p>
+        <p><button type="submit" class="manage__button" data-confirm-button>Подтвердить клиенту</button>
+          <button type="button" class="manage__plain" data-decline>Машины нет</button></p>
+      </form>
+
+      <div class="manage__box" data-step="after" hidden>
+        <h2 data-after-title></h2>
+        <div data-to-partner>
+          <p>Партнёру:</p>
+          <pre data-after-text></pre>
+          <p><a class="manage__button" data-after-link target="_blank" rel="noopener noreferrer">Открыть WhatsApp с текстом</a>
+            <button type="button" class="manage__plain" data-copy="after-text">Скопировать</button></p>
+        </div>
+        <div data-to-guest>
+          <p>Клиенту (страница заказа уже обновилась):</p>
+          <pre data-guest-text></pre>
+          <p><a class="manage__button" data-guest-link target="_blank" rel="noopener noreferrer">Написать клиенту в WhatsApp</a>
+            <button type="button" class="manage__plain" data-copy="guest-text">Скопировать</button></p>
+        </div>
+      </div>
+
+      <div class="manage__box" data-step="settlement">
+        <h2>Расчёты с партнёрами</h2>
+        <p data-settlement-empty>Все прошедшие поездки рассчитаны.</p>
+        <div class="manage__groups" data-settlement></div>
+      </div>
+
+      <p class="manage__pause"><span data-pause-text></span> <button type="button" class="manage__plain" data-pause></button></p>
+    </div>
+    <p data-message role="status"></p>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector('[data-manage]')
+  const form = root?.querySelector('form')
+  if (root && form instanceof HTMLFormElement) {
+    const $ = (name) => root.querySelector(`[data-${name}]`)
+    const step = (name) => root.querySelector(`[data-step="${name}"]`)
+    const STATE = {
+      new: 'ждёт партнёра',
+      confirmed: 'подтверждён',
+      declined: 'машину не нашли',
+      cancelled: 'отменён клиентом',
+    }
+    const ERRORS = {
+      unknown_order: 'Заказ не найден. Открой ссылку из Telegram целиком.',
+      closed: 'Этот заказ уже закрыт. Обнови страницу.',
+      invalid: 'Проверь телефон водителя и цену.',
+      invalid_partner: 'Укажи партнёра и его цену: она не может быть выше цены клиента.',
+      list_changed: 'Список поездок изменился. Обнови страницу.',
+      rate_limited: 'Слишком много запросов, подожди минуту.',
+    }
+    const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`
+    let order = null
+
+    const showDue = () => {
+      const value = (name) => Number(form.elements.namedItem(name).value)
+      const due = value('price') - value('partnerPrice')
+      $('due').textContent = value('price') && value('partnerPrice') && due >= 0 ? `Партнёр вернёт тебе €${due}` : ''
+    }
+    form.addEventListener('input', showDue)
+
+    const el = (tag, text, className = '') => Object.assign(document.createElement(tag), { textContent: text, className })
+
+    /** A button that asks for a second tap before it acts. */
+    const twoTap = (label, run) => {
+      const button = Object.assign(el('button', label, 'manage__plain'), { type: 'button' })
+      let armed = false
+      button.addEventListener('click', () => {
+        if (armed) return run()
+        armed = true
+        button.textContent = 'Нажми ещё раз'
+        window.setTimeout(() => {
+          armed = false
+          button.textContent = label
+        }, 5000)
+      })
+      return button
+    }
+
+    const showSettlement = (groups) => {
+      $('settlement-empty').hidden = groups.length > 0
+      $('settlement').replaceChildren(
+        ...groups.map(({ partner, total, rides }) => {
+          const box = document.createElement('section')
+          box.append(el('h3', `${partner}: €${total}`))
+          for (const ride of rides) {
+            const row = el('p', `${ride.date}, ${ride.code}: клиент €${ride.price}, партнёр €${ride.partnerPrice}, тебе €${ride.due} `)
+            row.append(twoTap('Не состоялась', () => send({ action: 'not_driven', codes: [ride.code] })))
+            box.append(row)
+          }
+          box.append(twoTap(`Получил €${total}`, () => send({ action: 'settle', codes: rides.map((r) => r.code) }, 'Расчёт отмечен.')))
+          return box
+        }),
+      )
+    }
+
+    const show = (next) => {
+      order = next
+      const closed = next.state === 'cancelled' || next.purged || next.settled
+      $('title').textContent = `Заказ ${next.code}: ${STATE[next.state]}`
+      $('body').hidden = false
+      $('summary').textContent = next.summary
+      $('date').textContent = next.date
+      $('guest').textContent = [next.guest.name, next.guest.contact].filter(Boolean).join(', ')
+      $('notes').textContent = next.guest.notes
+
+      step('partner').hidden = !['new', 'declined'].includes(next.state) || next.purged
+      $('partner-text').textContent = next.partnerText
+      $('partner-link').href = whatsapp(next.partnerText)
+
+      step('confirm').hidden = closed
+      $('confirm-title').textContent = next.state === 'confirmed' ? 'Изменить данные' : '2. Партнёр согласился'
+      $('confirm-button').textContent = next.state === 'confirmed' ? 'Сохранить' : 'Подтвердить клиенту'
+      $('price-label').textContent = next.estimate ? 'Цена, € (клиент видел примерную, уточни)' : 'Цена, €'
+      const fields = { driverPhone: next.driver?.phone, driverName: next.driver?.name, car: next.driver?.car, meeting: next.driver?.meeting, price: next.total, partner: next.partner || (next.partners.length === 1 ? next.partners[0] : ''), partnerPrice: next.partnerPrice }
+      for (const [name, value] of Object.entries(fields)) form.elements.namedItem(name).value = value ?? ''
+      form.querySelector('datalist').replaceChildren(...next.partners.map((value) => Object.assign(document.createElement('option'), { value })))
+      showDue()
+      showSettlement(next.settlement)
+
+      const afterText = next.partnerClientText || next.partnerCancelText
+      step('after').hidden = next.purged || (!afterText && !next.guestMessage)
+      $('after-title').textContent = next.state === 'confirmed' ? 'Осталось написать' : next.state === 'cancelled' ? 'Предупреди партнёра' : 'Сообщи клиенту'
+      $('to-partner').hidden = !afterText
+      $('after-text').textContent = afterText
+      $('after-link').href = whatsapp(afterText)
+      $('to-guest').hidden = !next.guestMessage
+      $('guest-text').textContent = next.guestMessage ?? ''
+      $('guest-link').hidden = !next.guestWhatsapp
+      if (next.guestWhatsapp) $('guest-link').href = next.guestWhatsapp
+
+      $('pause-text').textContent = next.paused ? 'Приём новых заказов остановлен.' : 'Новые заказы принимаются.'
+      $('pause').textContent = next.paused ? 'Включить приём' : 'Остановить приём'
+    }
+
+    const send = async (body, done = '') => {
+      $('message').textContent = ''
+      const buttons = root.querySelectorAll('button')
+      for (const b of buttons) b.disabled = true
+      try {
+        const res = await fetch('/api/rides/manage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...body, key: location.hash.slice(1) }),
+        })
+        const answer = await res.json().catch(() => ({}))
+        if (res.ok) {
+          show(answer)
+          $('message').textContent = done
+        } else {
+          $('message').textContent = ERRORS[answer.error] ?? 'Сервер не ответил. Попробуй ещё раз.'
+          if (!order) $('title').textContent = 'Заказ не открылся'
+        }
+      } catch {
+        $('message').textContent = 'Нет связи с сервером. Попробуй ещё раз.'
+      } finally {
+        for (const b of buttons) b.disabled = false
+      }
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      send({ ...Object.fromEntries(new FormData(form)), action: 'confirm' }, 'Сохранено, клиент видит это на своей странице.')
+    })
+    $('decline').addEventListener('click', () => send({ action: 'decline' }, 'Клиент видит, что машины нет.'))
+    $('pause').addEventListener('click', () => send({ action: order?.paused ? 'resume' : 'pause' }))
+    for (const button of root.querySelectorAll('[data-copy]')) {
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText($(button.dataset.copy).textContent)
+          $('message').textContent = 'Скопировано.'
+        } catch {
+          $('message').textContent = 'Не удалось скопировать, выдели текст вручную.'
+        }
+      })
+    }
+    window.addEventListener('hashchange', () => send({}))
+    send({})
+  }
+</script>
+
+<style>
+  .manage {
+    padding-top: calc(var(--header-space) + 2rem);
+    padding-bottom: 4rem;
+    max-width: 720px;
+  }
+  .manage h1 {
+    font-size: 1.7rem;
+    line-height: 1.2;
+  }
+  .manage h2 {
+    font-size: 1.15rem;
+    margin: 0 0 0.8rem;
+  }
+  .manage__box {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin: 1rem 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .manage__box[hidden] {
+    display: none;
+  }
+  .manage__box p {
+    margin: 0;
+  }
+  .manage label {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+  }
+  .manage input {
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .manage__groups :global(h3) {
+    font-size: 1.05rem;
+    margin: 0.6rem 0 0.4rem;
+  }
+  .manage__groups :global(p) {
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+  }
+  .manage__groups :global(button) {
+    font: inherit;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  .manage pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem;
+    margin: 0;
+  }
+  .manage__button,
+  .manage__plain {
+    display: inline-block;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.7rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-accent);
+    background: var(--color-accent);
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .manage__button[hidden] {
+    display: none;
+  }
+  .manage__plain {
+    background: transparent;
+    border-color: var(--color-border);
+    color: var(--color-text);
+    font-weight: 400;
+  }
+</style>

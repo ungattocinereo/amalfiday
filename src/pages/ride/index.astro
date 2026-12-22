@@ -1,0 +1,225 @@
+---
+// A guest's taxi order. The order key is in the URL after '#', so it stays out of
+// server logs. noindex, not in the sitemap. Data: /api/rides/status.
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout title="Your taxi order" description="The status of your Amalfi.Day taxi order." noindex hidePrefooter>
+  <section class="ride container" data-ride>
+    <p class="ride__eyebrow">Taxi order <span data-code></span></p>
+    <h1 data-title role="status">Loading your order…</h1>
+    <p class="ride__lead" data-lead></p>
+
+    <div class="ride__card" data-card hidden>
+      <p class="ride__price" data-price></p>
+      <p data-summary></p>
+      <p data-date></p>
+      <dl class="ride__driver" data-driver hidden>
+        <div><dt>Driver</dt><dd data-driver-name></dd></div>
+        <div><dt>Phone</dt><dd><a data-driver-phone></a></dd></div>
+        <div><dt>Car</dt><dd data-driver-car></dd></div>
+        <div><dt>Meeting point</dt><dd data-driver-meeting></dd></div>
+      </dl>
+      <p class="ride__small">
+        You pay the driver on the day. Amalfi.Day passes your request to a licensed local driver, and your contract is
+        with them.
+      </p>
+    </div>
+
+    <div class="ride__other" data-other hidden>
+      <h2>Other ways to travel</h2>
+      <p><a href="/ferry-timetables/">Ferry times</a> · <a href="/timetables/">Bus times</a> · <a href="/contact/">Write to us</a></p>
+    </div>
+
+    <p><button type="button" class="ride__cancel" data-cancel hidden>Cancel this order</button></p>
+    <p data-message role="status"></p>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector('[data-ride]')
+  if (root) {
+    const $ = (name) => root.querySelector(`[data-${name}]`)
+    const key = () => location.hash.slice(1)
+    const STATES = {
+      asking: ['We are asking the driver', 'Keep this page: it updates by itself. We usually confirm within 2 hours, 8:00–21:00.'],
+      slow: ['No driver has confirmed yet', 'We are still looking. If you need to be sure, check the other ways to travel below.'],
+      confirmed: ['Your ride is confirmed', 'Your driver has the details below. Call them if you are late or cannot find the car.'],
+      declined: ['We could not find a car', 'Sorry, no driver is free at that time. You have paid nothing.'],
+      cancelled: ['Your order is cancelled', 'You have paid nothing.'],
+    }
+    const FINAL = ['declined', 'cancelled']
+    let timer = 0
+    let asking = false
+
+    const problem = (title, lead) => {
+      $('title').textContent = title
+      $('lead').textContent = lead
+      $('card').hidden = $('cancel').hidden = true
+      $('other').hidden = false
+    }
+
+    const show = (order) => {
+      const [title, lead] = STATES[order.state]
+      if ($('title').textContent !== title) $('title').textContent = title
+      $('lead').textContent = lead
+      $('code').textContent = order.code
+      $('card').hidden = false
+      $('price').textContent = `${order.price}, ${order.payment === 'card' ? 'by card' : 'in cash'}`
+      $('summary').textContent = order.summary.replace(/, (about )?€\d+$/, '')
+      $('date').textContent = `Pickup: ${order.date} (Italian time)`
+      $('driver').hidden = !order.driver
+      if (order.driver) {
+        for (const field of ['name', 'car', 'meeting']) {
+          const el = $(`driver-${field}`)
+          el.textContent = order.driver[field]
+          el.closest('div').hidden = !order.driver[field]
+        }
+        $('driver-phone').textContent = order.driver.phone
+        $('driver-phone').href = `tel:${order.driver.phone.replace(/[^+\d]/g, '')}`
+      }
+      $('other').hidden = !['slow', 'declined'].includes(order.state)
+      $('cancel').hidden = !order.canCancel
+    }
+
+    const call = async (action) => {
+      const res = await fetch(`/api/rides/${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: key() }),
+      })
+      return { status: res.status, body: await res.json().catch(() => ({})) }
+    }
+
+    const refresh = async () => {
+      clearTimeout(timer)
+      if (!key()) return problem('No order here', 'Open the full link from your order.')
+      let wait = 15_000
+      try {
+        const { status, body } = await call('status')
+        if (status === 200) {
+          show(body)
+          $('message').textContent = ''
+          if (FINAL.includes(body.state)) return
+          if (body.state === 'confirmed') wait = 60_000
+        } else if (status === 404 && body.error === 'unknown_order') {
+          return problem('We cannot find this order', 'The link may be incomplete.')
+        } else {
+          throw new Error(String(status))
+        }
+      } catch {
+        $('message').textContent = 'Could not update just now. Trying again…'
+        if ($('card').hidden) $('title').textContent = 'Your order is taking a moment to load'
+      }
+      if (!document.hidden) timer = window.setTimeout(refresh, wait)
+    }
+
+    $('cancel').addEventListener('click', async () => {
+      const button = $('cancel')
+      if (!asking) {
+        asking = true
+        button.textContent = 'Tap again to cancel'
+        window.setTimeout(() => {
+          asking = false
+          button.textContent = 'Cancel this order'
+        }, 5000)
+        return
+      }
+      button.disabled = true
+      try {
+        const { status, body } = await call('cancel')
+        if (status !== 200) throw new Error(String(status))
+        clearTimeout(timer)
+        show(body)
+        $('message').textContent = ''
+      } catch {
+        $('message').textContent = 'Could not cancel. Please try again or write to us.'
+      } finally {
+        button.disabled = false
+      }
+    })
+
+    document.addEventListener('visibilitychange', () => (document.hidden ? clearTimeout(timer) : refresh()))
+    window.addEventListener('hashchange', refresh)
+    refresh()
+  }
+</script>
+
+<style>
+  .ride {
+    padding-top: calc(var(--header-space) + 2rem);
+    padding-bottom: 4rem;
+    max-width: 720px;
+  }
+  .ride__eyebrow {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+  .ride h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    margin: 0.4rem 0 0.8rem;
+  }
+  .ride h2 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+  }
+  .ride__lead {
+    color: var(--color-text-muted);
+  }
+  .ride__card {
+    background: var(--color-card);
+    border: 2px dashed var(--color-accent);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    box-shadow: var(--shadow-soft);
+  }
+  .ride__price {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: var(--color-accent);
+    margin: 0 0 0.6rem;
+  }
+  .ride__driver {
+    border-top: 1px dashed var(--color-border);
+    padding-top: 1rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .ride__driver[hidden] {
+    display: none;
+  }
+  .ride__driver div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+  }
+  .ride__driver div[hidden] {
+    display: none;
+  }
+  .ride__driver dt {
+    color: var(--color-text-muted);
+  }
+  .ride__driver dd {
+    margin: 0;
+    font-weight: 500;
+  }
+  .ride__small {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0;
+  }
+  .ride__cancel {
+    font: inherit;
+    padding: 0.7rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+</style>

@@ -1,7 +1,8 @@
 ---
 // Taxi / private transfer calculator. Draft: not linked from the menu, noindex,
-// left out of the sitemap. The request goes to /api/contact (Telegram) with a
-// ready Italian order for the partner. Add ?preview to the URL to see that order.
+// left out of the sitemap. A ride with a price is ordered through /api/rides/order and
+// the guest lands on /ride/. Anything else, or a server without that endpoint, goes to
+// /api/contact as before. Add ?preview to the URL to see the Italian order.
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { TAXI_PLACES, TAXI_RULES, TAXI_UPDATED } from '../data/taxi-fares.mjs'
 
@@ -113,6 +114,10 @@ const { hourly } = TAXI_RULES
         <p class="taxi__vehicle" data-taxi-vehicle></p>
         <ul class="taxi__breakdown" data-taxi-breakdown></ul>
         <p class="taxi__note" data-taxi-note></p>
+        <p class="taxi__note" data-taxi-ferry hidden>
+          Ferries and buses also run between Salerno and the coast and cost much less.
+          <a href="/ferry-timetables/">Check the ferry times</a> or the <a href="/timetables/">buses</a> first.
+        </p>
         <button type="button" class="taxi__send" data-taxi-send>Send request</button>
         <p class="taxi__status" data-taxi-status role="status"></p>
         <p class="taxi__small">
@@ -148,6 +153,7 @@ const { hourly } = TAXI_RULES
     const statusEl = $('[data-taxi-status]')
     const sendBtn = $('[data-taxi-send]')
     const previewEl = $('[data-taxi-preview]')
+    const ferryEl = $('[data-taxi-ferry]')
     const showPreview = new URLSearchParams(location.search).has('preview')
     const startedAt = Date.now()
 
@@ -193,6 +199,8 @@ const { hourly } = TAXI_RULES
       syncMode(order.mode)
       const quote = order.mode === 'hourly' ? quoteHourly(order) : quoteTransfer(order)
       current = { order, quote }
+      sendBtn.textContent = quote.ok ? 'Order this ride' : 'Send request'
+      ferryEl.hidden = order.mode !== 'transfer' || ![order.from, order.to].includes('salerno')
       breakdownEl.replaceChildren()
 
       if (!quote.ok) {
@@ -213,6 +221,7 @@ const { hourly } = TAXI_RULES
         rows.push(`Car, one way: €${quote.base}`)
         if (quote.night) rows.push(`Night or early pickup: +€${quote.night}`)
       }
+      if (quote.day) rows.push(`${quote.dayLabel}: +€${quote.day}`)
       if (quote.card) rows.push(`Card payment: +€${quote.card}`)
       for (const text of rows) {
         const li = document.createElement('li')
@@ -232,6 +241,38 @@ const { hourly } = TAXI_RULES
       render()
     })
 
+    const FAILED = 'Could not send. Please write to us on WhatsApp.'
+    const ORDER_ERRORS = {
+      invalid: 'Please check the date, time and your contact.',
+      too_fast: 'Please check your details and press the button again.',
+      too_soon: 'This pickup is less than an hour away. Please write to us on WhatsApp.',
+      too_far: 'We take orders up to a year ahead.',
+      too_many_open: 'You already have two orders waiting for a driver. We will answer those first.',
+      paused: 'We are not taking taxi orders right now. Please check the ferries and buses.',
+      price_changed: 'Our prices have just been updated. Please reload the page.',
+      rate_limited: 'Too many tries. Please wait a few minutes.',
+    }
+
+    const post = (url, body) =>
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+
+    /** → text to show, or null when the server cannot take orders and the plain request should go instead. */
+    const placeOrder = async (order, quote) => {
+      const res = await post('/api/rides/order', { ...order, seenTotal: quote.total, _elapsed_ms: Date.now() - startedAt })
+      const body = await res.json().catch(() => ({}))
+      if (res.status === 201 && body.key) {
+        location.assign(`/ride/#${body.key}`)
+        return 'Order sent. Opening your order page…'
+      }
+      return ORDER_ERRORS[body.error] ?? null
+    }
+
+    const sendRequest = async (order, quote) => {
+      const safeQuote = quote.ok ? quote : { total: '—', hours: order.hours, vehicle: 'sedan' }
+      const res = await post('/api/contact', { ...buildTaxiRequest(order, safeQuote), _form_started_at: startedAt })
+      return res.ok ? 'Request sent. We will confirm with the driver and write back to you.' : FAILED
+    }
+
     sendBtn.addEventListener('click', async () => {
       if (!current) return
       const { order, quote } = current
@@ -241,21 +282,12 @@ const { hourly } = TAXI_RULES
         contact?.focus?.()
         return
       }
-      const safeQuote = quote.ok ? quote : { total: '—', hours: order.hours, vehicle: 'sedan' }
-      const payload = { ...buildTaxiRequest(order, safeQuote), _form_started_at: startedAt }
       sendBtn.disabled = true
       statusEl.textContent = 'Sending…'
       try {
-        const res = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        })
-        statusEl.textContent = res.ok
-          ? 'Request sent. We will confirm with the driver and write back to you.'
-          : 'Could not send. Please write to us on WhatsApp.'
+        statusEl.textContent = (quote.ok && (await placeOrder(order, quote))) || (await sendRequest(order, quote))
       } catch {
-        statusEl.textContent = 'Could not send. Please write to us on WhatsApp.'
+        statusEl.textContent = FAILED
       } finally {
         sendBtn.disabled = false
       }
