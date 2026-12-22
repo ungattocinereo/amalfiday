@@ -66,6 +66,39 @@ Until steps 1 to 3 are done, `/apartments` and `/book/<id>/` show their fallback
 60 seconds inside the Node process; quotes always read Hostex live. Do not pass
 `BOOKING_FIXTURE` in production.
 
+## Taxi orders
+
+`/api/rides/order`, `status`, `cancel` and `manage` run in the same Node service.
+They need the Telegram variables the contact form already uses. Links sent to
+guests and to Greg carry a secret key after `#`, so it does not reach Caddy logs.
+To switch them on in production:
+
+1. Give the service a private folder for orders (it holds guest contacts):
+   `sudo systemctl edit amalfi-contact.service`, then
+
+   ```ini
+   [Service]
+   StateDirectory=amalfi-contact
+   StateDirectoryMode=0700
+   ```
+
+   Orders are then kept in `/var/lib/amalfi-contact/ride-orders.json`.
+2. Add this block next to the other `/api` handlers, `caddy validate`, reload:
+
+   ```caddyfile
+   handle /api/rides/* {
+     reverse_proxy 127.0.0.1:8787
+   }
+   ```
+
+3. `sudo systemctl restart amalfi-contact.service`.
+4. Check: `curl -s -X POST https://amalfi.day/api/rides/status -d '{"key":"x"}'`
+   answers `{"error":"unknown_order"}`.
+
+Until then `/taxi-calculator/` falls back to the contact form. Run one process
+only: it owns the order file. If the file cannot be read, orders answer 503, the
+file is left as it is and the contact form keeps working.
+
 ## Notes
 - `output: "static"` is already set in `astro.config.mjs`.
 - Contact form now posts to `/api/contact` to send Telegram messages. Static-only hosting must run `npm run contact:api` (or the `amalfi-contact.service` systemd unit) and proxy `/api/contact` to that Node service before the static file handler.

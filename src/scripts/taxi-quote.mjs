@@ -146,8 +146,9 @@ function peopleIt(adults, children) {
 /**
  * The order the partner receives from Greg, in Italian. Plain text, ready to paste into
  * WhatsApp or an email. `order.mode` is 'transfer' or 'hourly'; `quote` is the matching quote.
+ * `client: false` leaves the guest's name and contact out until the partner confirms.
  */
-export function buildPartnerOrderIt(order, quote) {
+export function buildPartnerOrderIt(order, quote, { client = true } = {}) {
   const adults = toInt(order.adults)
   const children = toInt(order.children)
   const payIt = order.payment === 'card' ? 'con carta' : 'in contanti'
@@ -173,10 +174,23 @@ export function buildPartnerOrderIt(order, quote) {
   }
 
   rows.push(`Il cliente paga: ${quote.total} € ${payIt}`)
-  rows.push(`Cliente: ${line(order.name) || '—'}, ${line(order.contact)}`)
+  if (client) rows.push(`Cliente: ${line(order.name) || '—'}, ${line(order.contact)}`)
   if (line(order.notes)) rows.push(`Note: ${line(order.notes)}`)
   rows.push('', 'Mi confermi, per favore? Grazie!', 'Greg')
   return rows.join('\n')
+}
+
+const rideIt = (order) =>
+  `${formatDateIt(order.date, order.time)}, ${getPlace(order.from)?.it ?? ''}${order.mode === 'hourly' ? '' : ` → ${getPlace(order.to)?.it ?? ''}`}`
+
+/** Second message to the partner, after they confirm: who the guest is. */
+export function buildPartnerClientIt(order, code) {
+  return [`Perfetto, grazie! Prenotazione ${code}: ${rideIt(order)}.`, `Cliente: ${line(order.name) || '—'}, ${line(order.contact)}`, 'Greg'].join('\n')
+}
+
+/** The guest cancelled a confirmed ride. */
+export function buildPartnerCancelIt(order, code) {
+  return [`Ciao! Il cliente ha annullato la prenotazione ${code}: ${rideIt(order)}.`, 'Mi confermi che hai ricevuto? Grazie!', 'Greg'].join('\n')
 }
 
 /** Guest-facing one-line summary, English. */

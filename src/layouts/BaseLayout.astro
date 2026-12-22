@@ -204,6 +204,8 @@ const bodyStyle = browserChromeColor
       (function () {
         var GA_ID = 'G-C2E8E3XBBJ'
         function loadGA4() {
+          // Order links carry their key after '#'; never hand that address to analytics.
+          if (location.pathname.indexOf('/ride/') === 0) return
           if (document.getElementById('ga4-script')) return
           var s = document.createElement('script')
           s.id = 'ga4-script'

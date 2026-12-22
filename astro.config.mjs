@@ -61,6 +61,7 @@ export default defineConfig({
         !page.includes('/photoshootings/tom-semb-atrani') &&
         !page.includes('/design-guidelines') &&
         !page.includes('/taxi-calculator') &&
+        !page.includes('/ride/') &&
         !page.includes('/photoshootings/template') &&
         !page.includes('/parking-in-amalfi-coast-2025') &&
         !page.includes('/beaches-in-amalfi') &&

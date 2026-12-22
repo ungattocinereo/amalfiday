@@ -64,6 +64,15 @@ Guests search dates on `/apartments/#direct` and get a price quote on `/book/<id
 - `src/components/DirectBooking.astro`, `DirectCard.astro`, `BookingPanel.astro`; page `src/pages/book/[id].astro`
 - Local dev without Hostex: `BOOKING_FIXTURE=1 npm run contact:api` serves fixture data
 
+### Taxi Orders
+
+`/taxi-calculator/` (unlinked) orders a ride through `/api/rides/*`; the guest follows it on `/ride/#<key>`, Greg answers on `/ride/manage/#<key>` from a Telegram card. Greg forwards the Italian text to the partner himself for now.
+
+- `scripts/lib/ride-orders.mjs` — deadlines, states, order file (guest contacts: never in the repo or `dist/`)
+- `scripts/lib/ride-handlers.mjs` — endpoints, Telegram cards, half-minute reminder loop
+- `src/data/taxi-fares.mjs`, `src/scripts/taxi-quote.mjs` — client prices, quote rules, Italian texts. Never add partner names or net prices
+- Production setup in `docs/deploy-static.md`
+
 ### Key Data Files
 
 - `src/data/site.ts` — site metadata, navigation links, footer links, featured photoshoots

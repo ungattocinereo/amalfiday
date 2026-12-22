@@ -35,3 +35,6 @@ files
 
 # Weekly timetable check: local state, logs and settings (scripts/timetables-update.py)
 /.timetables/
+
+# Taxi orders in development (guest contacts); production uses systemd's StateDirectory
+/.data/

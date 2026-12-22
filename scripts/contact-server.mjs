@@ -6,6 +6,7 @@ import { handleCalendar, handleQuote, serveBooking } from './lib/booking-handler
 import { fixtureLoadNights } from './lib/booking-fixture.mjs'
 import { loadNights } from './lib/hostex-read.mjs'
 import { createNightsCache } from './lib/nights-cache.mjs'
+import { createRideService } from './lib/ride-handlers.mjs'
 
 const port = Number(process.env.CONTACT_API_PORT || process.env.PORT || 8787)
 
@@ -23,12 +24,15 @@ const calendarOptions = {
   loadNightsImpl: createNightsCache({ load: bookingOptions.loadNightsImpl ?? loadNights }),
 }
 
+const rides = createRideService({ env: process.env })
+
 const routes = {
   '/api/contact': contactHandler,
   '/api/subscribe': subscribeHandler,
   '/api/availability': availabilityHandler,
   '/api/booking/calendar': (req, res) => serveBooking(req, res, handleCalendar, calendarOptions),
   '/api/booking/quote': (req, res) => serveBooking(req, res, handleQuote, bookingOptions),
+  ...rides.routes,
 }
 
 const server = http.createServer((req, res) => {
@@ -61,5 +65,6 @@ const server = http.createServer((req, res) => {
 })
 
 server.listen(port, () => {
+  rides.start()
   console.log(`[contact-api] listening on http://localhost:${port}/api/contact`)
 })
