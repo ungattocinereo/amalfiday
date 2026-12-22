@@ -91,8 +91,9 @@ To switch them on in production:
    }
    ```
 
-3. `sudo systemctl restart amalfi-contact.service`.
-4. Check: `curl -s -X POST https://amalfi.day/api/rides/status -d '{"key":"x"}'`
+3. Optional: set `RIDE_PRICE_STEPS` in `/srv/amalfiday/.env` (server only).
+4. `sudo systemctl restart amalfi-contact.service`.
+5. Check: `curl -s -X POST https://amalfi.day/api/rides/status -d '{"key":"x"}'`
    answers `{"error":"unknown_order"}`.
 
 Until then `/taxi-calculator/` falls back to the contact form. Run one process

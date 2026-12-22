@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PURGE_AFTER_MS, createOrderStore, deadlines, romeToMs } from '../scripts/lib/ride-orders.mjs'
 import { createRideService } from '../scripts/lib/ride-handlers.mjs'
+import { clientPriceFor, parseSteps, partnerPriceFor } from '../src/scripts/ride-steps.mjs'
 
 const MIN = 60_000
 const rome = (date, time) => {
@@ -212,4 +213,13 @@ test('settlement: counts driven rides per partner and never reaches the guest or
   assert.equal((await post('manage', { key: a, action: 'settle', codes: [one, two] })).status, 409)
   assert.deepEqual((await post('manage', { key: a, action: 'settle', codes: [one] })).body.settlement, [])
   assert.equal((await confirm(a)).status, 409)
+})
+
+test('price steps work both ways (made-up numbers) and ignore a broken setting', () => {
+  const steps = parseSteps('50:4, 0:1')
+  assert.deepEqual([clientPriceFor(49, steps), clientPriceFor(50, steps), clientPriceFor(0, steps)], [50, 54, null])
+  assert.deepEqual([partnerPriceFor(50, steps), partnerPriceFor(54, steps)], [49, 50])
+  assert.equal(partnerPriceFor(52, steps), null)
+  for (const bad of [undefined, '', '50', '50:x,0:1']) assert.deepEqual(parseSteps(bad), [])
+  assert.equal(partnerPriceFor(140, []), null)
 })

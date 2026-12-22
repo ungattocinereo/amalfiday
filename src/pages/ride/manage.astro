@@ -64,6 +64,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 </BaseLayout>
 
 <script>
+  import { clientPriceFor, partnerPriceFor } from '../../scripts/ride-steps.mjs'
+
   const root = document.querySelector('[data-manage]')
   const form = root?.querySelector('form')
   if (root && form instanceof HTMLFormElement) {
@@ -85,13 +87,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
     }
     const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`
     let order = null
+    let priceTyped = false
 
     const showDue = () => {
       const value = (name) => Number(form.elements.namedItem(name).value)
       const due = value('price') - value('partnerPrice')
       $('due').textContent = value('price') && value('partnerPrice') && due >= 0 ? `Партнёр вернёт тебе €${due}` : ''
     }
-    form.addEventListener('input', showDue)
+    form.addEventListener('input', (event) => {
+      // The guest saw an approximate price: follow the partner's price until Greg types his own.
+      if (event.target.name === 'price') priceTyped = true
+      if (event.target.name === 'partnerPrice' && order?.estimate && !order.partnerPrice && !priceTyped) {
+        const price = clientPriceFor(Number(event.target.value), order.steps)
+        if (price) form.elements.namedItem('price').value = price
+      }
+      showDue()
+    })
 
     const el = (tag, text, className = '') => Object.assign(document.createElement(tag), { textContent: text, className })
 
@@ -130,6 +141,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 
     const show = (next) => {
       order = next
+      priceTyped = false
       const closed = next.state === 'cancelled' || next.purged || next.settled
       $('title').textContent = `Заказ ${next.code}: ${STATE[next.state]}`
       $('body').hidden = false
@@ -146,7 +158,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
       $('confirm-title').textContent = next.state === 'confirmed' ? 'Изменить данные' : '2. Партнёр согласился'
       $('confirm-button').textContent = next.state === 'confirmed' ? 'Сохранить' : 'Подтвердить клиенту'
       $('price-label').textContent = next.estimate ? 'Цена, € (клиент видел примерную, уточни)' : 'Цена, €'
-      const fields = { driverPhone: next.driver?.phone, driverName: next.driver?.name, car: next.driver?.car, meeting: next.driver?.meeting, price: next.total, partner: next.partner || (next.partners.length === 1 ? next.partners[0] : ''), partnerPrice: next.partnerPrice }
+      const fields = { driverPhone: next.driver?.phone, driverName: next.driver?.name, car: next.driver?.car, meeting: next.driver?.meeting, price: next.total, partner: next.partner || (next.partners.length === 1 ? next.partners[0] : ''), partnerPrice: next.partnerPrice ?? (next.estimate ? null : partnerPriceFor(next.total, next.steps)) }
       for (const [name, value] of Object.entries(fields)) form.elements.namedItem(name).value = value ?? ''
       form.querySelector('datalist').replaceChildren(...next.partners.map((value) => Object.assign(document.createElement('option'), { value })))
       showDue()

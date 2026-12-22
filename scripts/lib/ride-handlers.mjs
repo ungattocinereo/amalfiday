@@ -1,6 +1,7 @@
 // Taxi order endpoints (POST JSON only): create, status and cancel for the guest,
 // manage for Greg. Links carry their key after '#', so keys never reach server logs.
 import { getPlace, parseDate, parseTime, quoteHourly, quoteTransfer, summaryEn, formatDateEn, formatDateIt, formatEuro, buildPartnerOrderIt, buildPartnerClientIt, buildPartnerCancelIt } from '../../src/scripts/taxi-quote.mjs'
+import { parseSteps } from '../../src/scripts/ride-steps.mjs'
 import { MAX_LEAD_MS, MIN_LEAD_MS, contactKey, createOrderStore, deadlines, newCode, newKey, ordersFile, publicState, romeToMs, settlement } from './ride-orders.mjs'
 import { clientIp, createRateLimiter } from './rate-limit.mjs'
 
@@ -92,6 +93,7 @@ async function callTelegram({ env, method, body, fetchImpl }) {
  */
 export function createRideService({ env, fetchImpl = fetch, clock = Date.now, store } = {}) {
   const site = (env.RIDE_SITE_URL || 'https://amalfi.day').replace(/\/$/, '')
+  const steps = parseSteps(env.RIDE_PRICE_STEPS)
   const limiters = {
     order: createRateLimiter({ limit: 6, windowMs: 600_000 }),
     read: createRateLimiter({ limit: 60, windowMs: 60_000 }),
@@ -176,6 +178,7 @@ export function createRideService({ env, fetchImpl = fetch, clock = Date.now, st
       partner: order.partner ?? '',
       partnerPrice: order.partnerPrice ?? null,
       partners: partners(),
+      steps,
       settled: Boolean(order.settledAt),
       settlement: settlement(db().all(), now),
       guest: { name: r.name ?? '', contact: r.contact ?? '', notes: r.notes ?? '' },
