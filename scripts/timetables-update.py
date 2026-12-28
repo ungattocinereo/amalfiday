@@ -49,9 +49,10 @@ from pathlib import Path
 CATALOGUE_URL = "https://sitasudtrasporti.it/campania/orari/"
 NOTICES_URL = "https://sitasudtrasporti.it/campania/avvisi/"
 SITE_URL = "https://amalfi.day"
-SSH_HOST = "sweden"
+SSH_HOST = "germany"          # serves amalfi.day since 2026-12-28; login user + sudo
+RUNBOOK_HOST = "sweden"       # the runbook repository stays there
 REMOTE_FILES_DIR = "/srv/amalfiday/files"
-REMOTE_BACKUP_ROOT = "/home/greg/_backup"
+REMOTE_BACKUP_ROOT = "/srv/_backup"
 REMOTE_RUNBOOK = "/home/greg/runbook"
 ASTRO_PAGE = "src/pages/timetables.astro"
 STATE_DIR_NAME = ".timetables"
@@ -441,8 +442,8 @@ def remote_hashes(files: list[str]) -> dict:
         shlex.quote(REMOTE_FILES_DIR), " ".join(shlex.quote(f) for f in files))
     proc = run([SSH, *SSH_OPTS, SSH_HOST, script], check=False, timeout=90)
     if proc.returncode != 0:
-        raise Abort("нет связи с сервером (ssh sweden): %s. Ничего не менял."
-                    % (proc.stderr.strip()[-200:] or "ошибка"))
+        raise Abort("нет связи с сервером (ssh %s): %s. Ничего не менял."
+                    % (SSH_HOST, proc.stderr.strip()[-200:] or "ошибка"))
     out = {}
     for row in proc.stdout.splitlines():
         digest, _, name = row.partition("  ")
@@ -453,13 +454,13 @@ def remote_hashes(files: list[str]) -> dict:
 def upload_pdfs(uploads: list[tuple[Path, str, str]], today: dt.date, run_id: str) -> str:
     """uploads: (local path, published filename, sha256). Returns backup dir."""
     backup_dir = f"{REMOTE_BACKUP_ROOT}/{today.isoformat()}-amalfiday-sita-bus/{run_id}"
-    incoming = f"{REMOTE_FILES_DIR}/.sita-incoming-{run_id}"
+    incoming = f".sita-incoming-{run_id}"  # in the login user's home; root copies from there
     run([SSH, *SSH_OPTS, SSH_HOST, f"mkdir -p {shlex.quote(incoming)}"], timeout=60)
     try:
         for local, name, _digest in uploads:
             run([SCP, *SSH_OPTS, "-q", str(local), f"{SSH_HOST}:{incoming}/{name}"], timeout=300)
         lines = ["set -euo pipefail",
-                 f"cd {shlex.quote(incoming)}",
+                 f"cd \"$(getent passwd \"$SUDO_USER\" | cut -d: -f6)\"/{shlex.quote(incoming)}",
                  f"mkdir -p {shlex.quote(backup_dir)}"]
         for _local, name, digest in uploads:
             q = shlex.quote(name)
@@ -472,11 +473,12 @@ def upload_pdfs(uploads: list[tuple[Path, str, str]], today: dt.date, run_id: st
         for _local, name, _digest in uploads:
             q = shlex.quote(name)
             dest = shlex.quote(f"{REMOTE_FILES_DIR}/{name}")
-            lines.append(f"chmod 644 {q} && mv -f {q} {dest}")
+            new = shlex.quote(f"{REMOTE_FILES_DIR}/.{name}.new-{run_id}")
+            lines.append(f"install -m 644 -o root -g root {q} {new} && mv -f {new} {dest}")
         for _local, name, digest in uploads:
             lines.append(
                 f"echo {shlex.quote(digest + '  ' + REMOTE_FILES_DIR + '/' + name)} | sha256sum -c --quiet -")
-        run([SSH, *SSH_OPTS, SSH_HOST, "bash -s"], input_text="\n".join(lines) + "\n", timeout=300)
+        run([SSH, *SSH_OPTS, SSH_HOST, "sudo -n bash -s"], input_text="\n".join(lines) + "\n", timeout=300)
     finally:
         run([SSH, *SSH_OPTS, SSH_HOST, f"rm -rf {shlex.quote(incoming)}"], check=False, timeout=60)
     return backup_dir
@@ -495,7 +497,7 @@ def runbook_note(text: str) -> str:
         "git commit -q -m 'changelog: SITA bus timetables auto-update on amalfi.day'",
         "if git push -q; then echo pushed; else echo committed-not-pushed; fi",
     ])
-    proc = run([SSH, *SSH_OPTS, SSH_HOST, "bash -s"], input_text=script + "\n",
+    proc = run([SSH, *SSH_OPTS, RUNBOOK_HOST, "bash -s"], input_text=script + "\n",
                check=False, timeout=120)
     return proc.stdout.strip().splitlines()[-1] if proc.returncode == 0 and proc.stdout.strip() else "failed"
 
@@ -847,7 +849,7 @@ def notify(state_dir: Path, text: str) -> str:
                       "--data-urlencode text@- -d disable_web_page_preview=true "
                       "-d chat_id=\"$TELEGRAM_CHAT_ID\" "
                       "\"https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage\" 2>/dev/null")
-            proc = subprocess.run([SSH, *SSH_OPTS, SSH_HOST, remote], input=text[:4000],
+            proc = subprocess.run([SSH, *SSH_OPTS, SSH_HOST, "sudo -n bash -c " + shlex.quote(remote)], input=text[:4000],
                                   text=True, capture_output=True, timeout=90)
             code = proc.stdout.strip()[-3:]
             return "telegram sent via server" if code == "200" else f"server telegram HTTP {code or '?'}"
@@ -1057,7 +1059,7 @@ def main() -> int:
                         log(f"push failed: {exc}")
                 note = (f"{today.isoformat()}: amalfi.day SITA bus timetables auto-update "
                         f"(Mac mini launchd, scripts/timetables-update.py): replaced "
-                        f"{', '.join(u[1] for u in uploads) or 'no PDFs'} in {REMOTE_FILES_DIR}"
+                        f"{', '.join(u[1] for u in uploads) or 'no PDFs'} in {SSH_HOST}:{REMOTE_FILES_DIR}"
                         f"{'; previous copies in ' + backup if backup else ''}"
                         f"{'; source commit ' + commit if commit else ''}. "
                         "No Caddy, HAProxy, DNS or VPN changes.")

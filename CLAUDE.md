@@ -78,7 +78,7 @@ Guests search dates on `/apartments/#direct` and get a price quote on `/book/<id
 
 ## Hosting and Deployment
 
-**The live site is NOT on Vercel.** It runs on the owner's own server (ssh host `sweden`):
+**The live site is NOT on Vercel.** It runs on the owner's own server (ssh host `germany`, user `greg` with sudo; until 28 December 2026 it was `sweden`):
 
 - Checkout at `/srv/amalfiday`; Caddy serves the static build from `/srv/amalfiday/dist` (precompressed br/gzip). Example config in `docs/deploy-static.md`.
 - Server routes: Caddy proxies `/api/contact` to `127.0.0.1:8787`, where `amalfi-contact.service` runs `node scripts/contact-server.mjs` with env from `/srv/amalfiday/.env`. Any new `/api/...` route needs a handler in `scripts/contact-server.mjs` **and** a Caddy `handle` rule on the server. `/api/booking/*` is proxied the same way since 17 November 2026 (steps in `docs/deploy-static.md`). The calendar's Hostex read is cached in-process for 60 s (`scripts/lib/nights-cache.mjs`, stale fallback up to 10 min); quotes always read Hostex live. The service must be restarted after a deploy to load new server code.

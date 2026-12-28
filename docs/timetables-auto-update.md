@@ -11,13 +11,13 @@ from launchd every Sunday at 19:30 and does not need an open terminal.
 2. Downloads each listed PDF and reads its printed header (`ORARIO DAL …` /
    `IN VIGORE DAL …`) and its modification date.
 3. Compares with the site: the SHA-256 of the copy in `/srv/amalfiday/files`
-   on the server, and the three date fields of that line in
+   on the server (ssh host `germany`), and the three date fields of that line in
    `src/pages/timetables.astro`.
 4. If something changed: backs up the old PDF to
-   `/home/greg/_backup/<date>-amalfiday-sita-bus/`, replaces it under the same
+   `/srv/_backup/<date>-amalfiday-sita-bus/`, replaces it under the same
    published filename, edits the line's dates and the "refreshed" date on the
    page, writes `docs/releases/sita-bus-<date>.json`, commits and pushes to
-   `main` (which deploys), adds a line to the server runbook changelog and waits
+   `main` (which deploys), adds a line to the runbook changelog (on `sweden`) and waits
    until the live page shows the new date.
 5. Writes a short summary in Russian.
 
@@ -79,6 +79,12 @@ work in the clone does not interfere with the weekly run.
 launchd starts `/opt/homebrew/bin/python3` directly. macOS privacy rules stop a
 launchd job from starting a shell on the external disk or writing its own log
 there, so the plist has no `StandardOutPath`; the script opens the log itself.
+
+After Homebrew upgrades Python, macOS treats it as a new program and asks again
+whether `python3` may access files on a removable volume. Until someone answers
+on the Mac mini's screen the job waits without writing a single log line
+(27 December 2026: started 19:30, continued at 01:27 after the click). So after a
+Python upgrade, run `launchctl kickstart` once (below) and press Allow.
 
 ## Commands
 
