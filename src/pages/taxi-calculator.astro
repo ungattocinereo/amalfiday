@@ -1,0 +1,459 @@
+---
+// Taxi / private transfer calculator. Draft: not linked from the menu, noindex,
+// left out of the sitemap. The request goes to /api/contact (Telegram) with a
+// ready Italian order for the partner. Add ?preview to the URL to see that order.
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { TAXI_PLACES, TAXI_RULES, TAXI_UPDATED } from '../data/taxi-fares.mjs'
+
+const title = 'Amalfi Coast taxi & transfer prices: calculator'
+const description =
+  'Private taxi and transfer prices from Naples Airport, Naples, Salerno and Positano to Amalfi and Atrani. See the price, send a request, get a confirmation.'
+const { hourly } = TAXI_RULES
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <section class="taxi container" data-taxi>
+    <header class="taxi__head">
+      <p class="taxi__eyebrow">Taxi &amp; private transfers</p>
+      <h1>How much is a <span class="accent-italic">taxi</span> on the Amalfi Coast?</h1>
+      <p class="taxi__lead">
+        Pick your route and see the price for the whole car. Licensed local drivers, fixed price, tolls included.
+      </p>
+    </header>
+
+    <div class="taxi__layout">
+      <form class="taxi__form" data-taxi-form novalidate>
+        <fieldset class="taxi__modes">
+          <legend class="sr-only">Type of ride</legend>
+          <label class="taxi__mode"><input type="radio" name="mode" value="transfer" checked /> <span>Transfer A → B</span></label>
+          <label class="taxi__mode"><input type="radio" name="mode" value="hourly" /> <span>Driver by the hour</span></label>
+        </fieldset>
+
+        <div class="taxi__grid">
+          <label class="taxi__field">
+            <span>From</span>
+            <select name="from" required>
+              {TAXI_PLACES.map((p) => <option value={p.id} selected={p.id === 'nap-airport'}>{p.label}</option>)}
+            </select>
+          </label>
+          <label class="taxi__field" data-only="transfer">
+            <span>To</span>
+            <select name="to" required>
+              {TAXI_PLACES.map((p) => <option value={p.id} selected={p.id === 'atrani'}>{p.label}</option>)}
+            </select>
+          </label>
+          <label class="taxi__field" data-only="hourly" hidden>
+            <span>Hours</span>
+            <input type="number" name="hours" min={hourly.minHours} max={hourly.maxHours} value={hourly.minHours} />
+          </label>
+          <label class="taxi__field">
+            <span>Date</span>
+            <input type="date" name="date" required />
+          </label>
+          <label class="taxi__field">
+            <span>Pickup time</span>
+            <input type="time" name="time" value="12:00" required />
+          </label>
+          <label class="taxi__field">
+            <span>Adults</span>
+            <input type="number" name="adults" min="1" max="12" value="2" />
+          </label>
+          <label class="taxi__field">
+            <span>Children</span>
+            <input type="number" name="children" min="0" max="8" value="0" />
+          </label>
+          <label class="taxi__field" data-only="transfer">
+            <span>Suitcases</span>
+            <input type="number" name="bags" min="0" max="12" value="2" />
+          </label>
+          <label class="taxi__field">
+            <span>Payment to the driver</span>
+            <select name="payment">
+              <option value="cash">Cash</option>
+              <option value="card">Card (+{TAXI_RULES.cardPct}%)</option>
+            </select>
+          </label>
+          <label class="taxi__field taxi__field--wide" data-only="transfer">
+            <span>Flight, train or ferry number <em>(optional)</em></span>
+            <input type="text" name="flight" maxlength="40" placeholder="FR 1234" />
+          </label>
+          <label class="taxi__field taxi__field--wide" data-only="hourly" hidden>
+            <span>Where would you like to go? <em>(optional)</em></span>
+            <input type="text" name="itinerary" maxlength="200" placeholder="Positano, Ravello, lunch in Praiano" />
+          </label>
+          <label class="taxi__field taxi__field--wide">
+            <span>Pickup address or hotel <em>(optional)</em></span>
+            <input type="text" name="pickup" maxlength="120" />
+          </label>
+        </div>
+
+        <div class="taxi__you">
+          <h2>Your details</h2>
+          <div class="taxi__grid">
+            <label class="taxi__field">
+              <span>Name</span>
+              <input type="text" name="name" maxlength="80" autocomplete="name" />
+            </label>
+            <label class="taxi__field">
+              <span>WhatsApp or email</span>
+              <input type="text" name="contact" maxlength="120" autocomplete="email" required />
+            </label>
+            <label class="taxi__field taxi__field--wide">
+              <span>Anything else? <em>(optional)</em></span>
+              <textarea name="notes" rows="2" maxlength="600" placeholder="Child seat, extra stop, big luggage"></textarea>
+            </label>
+          </div>
+          <label class="taxi__hp" aria-hidden="true">Company website <input type="text" name="company_website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+      </form>
+
+      <aside class="taxi__ticket" aria-live="polite">
+        <p class="taxi__ticket-label">Price for the car</p>
+        <p class="taxi__price" data-taxi-price>—</p>
+        <p class="taxi__vehicle" data-taxi-vehicle></p>
+        <ul class="taxi__breakdown" data-taxi-breakdown></ul>
+        <p class="taxi__note" data-taxi-note></p>
+        <button type="button" class="taxi__send" data-taxi-send>Send request</button>
+        <p class="taxi__status" data-taxi-status role="status"></p>
+        <p class="taxi__small">
+          No payment now. We pass your request to a licensed local driver and confirm within {TAXI_RULES.confirmWithin}. You
+          pay the driver on the day.
+        </p>
+        <p class="taxi__small taxi__updated">Prices updated {TAXI_UPDATED}.</p>
+        <pre class="taxi__preview" data-taxi-preview hidden></pre>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { TAXI_PLACES } from '../data/taxi-fares.mjs'
+  import {
+    destinationsFrom,
+    quoteTransfer,
+    quoteHourly,
+    formatEuro,
+    buildPartnerOrderIt,
+    buildTaxiRequest,
+  } from '../scripts/taxi-quote.mjs'
+
+  const root = document.querySelector('[data-taxi]')
+  const form = root?.querySelector('[data-taxi-form]')
+  if (root && form instanceof HTMLFormElement) {
+    const $ = (sel) => root.querySelector(sel)
+    const priceEl = $('[data-taxi-price]')
+    const vehicleEl = $('[data-taxi-vehicle]')
+    const breakdownEl = $('[data-taxi-breakdown]')
+    const noteEl = $('[data-taxi-note]')
+    const statusEl = $('[data-taxi-status]')
+    const sendBtn = $('[data-taxi-send]')
+    const previewEl = $('[data-taxi-preview]')
+    const showPreview = new URLSearchParams(location.search).has('preview')
+    const startedAt = Date.now()
+
+    const dateInput = form.elements.namedItem('date')
+    const tomorrow = new Date(Date.now() + 86_400_000)
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    if (dateInput instanceof HTMLInputElement) {
+      dateInput.min = iso(new Date())
+      if (!dateInput.value) dateInput.value = iso(tomorrow)
+    }
+
+    const REASONS = {
+      route: 'We do not have a fixed price for this route yet. Send a request and we will quote it.',
+      same: 'Pick two different places.',
+      size: 'More than 7 guests or a lot of luggage: we will send two cars. Send a request for a price.',
+      people: 'Add at least one guest.',
+    }
+
+    const read = () => {
+      const data = Object.fromEntries(new FormData(form).entries())
+      return { ...data, mode: data.mode === 'hourly' ? 'hourly' : 'transfer' }
+    }
+
+    const syncDestinations = () => {
+      const from = form.elements.namedItem('from')
+      const to = form.elements.namedItem('to')
+      if (!(from instanceof HTMLSelectElement) || !(to instanceof HTMLSelectElement)) return
+      const allowed = new Set(destinationsFrom(from.value))
+      for (const option of to.options) option.hidden = option.disabled = !allowed.has(option.value)
+      if (!allowed.has(to.value)) {
+        const first = TAXI_PLACES.find((p) => allowed.has(p.id))
+        if (first) to.value = first.id
+      }
+    }
+
+    const syncMode = (mode) => {
+      for (const el of root.querySelectorAll('[data-only]')) el.hidden = el.getAttribute('data-only') !== mode
+    }
+
+    let current = null
+    const render = () => {
+      const order = read()
+      syncMode(order.mode)
+      const quote = order.mode === 'hourly' ? quoteHourly(order) : quoteTransfer(order)
+      current = { order, quote }
+      breakdownEl.replaceChildren()
+
+      if (!quote.ok) {
+        priceEl.textContent = 'On request'
+        vehicleEl.textContent = ''
+        noteEl.textContent = REASONS[quote.reason] ?? ''
+        previewEl.hidden = true
+        return
+      }
+
+      priceEl.textContent = formatEuro(quote.total, quote.estimate)
+      const rows = []
+      if (order.mode === 'hourly') {
+        vehicleEl.textContent = `${quote.hours} hours with a driver`
+        rows.push(`${quote.hours} h × €${quote.perHour}`)
+      } else {
+        vehicleEl.textContent = quote.vehicle === 'van' ? 'Minivan, up to 7 guests' : 'Sedan, up to 3 guests'
+        rows.push(`Car, one way: €${quote.base}`)
+        if (quote.night) rows.push(`Night or early pickup: +€${quote.night}`)
+      }
+      if (quote.card) rows.push(`Card payment: +€${quote.card}`)
+      for (const text of rows) {
+        const li = document.createElement('li')
+        li.textContent = text
+        breakdownEl.append(li)
+      }
+      noteEl.textContent = quote.estimate ? 'Approximate price: we confirm the exact amount with the driver.' : 'Fixed price for the whole car.'
+
+      if (showPreview) {
+        previewEl.hidden = false
+        previewEl.textContent = buildPartnerOrderIt(order, quote)
+      }
+    }
+
+    form.addEventListener('input', (event) => {
+      if (event.target instanceof HTMLSelectElement && event.target.name === 'from') syncDestinations()
+      render()
+    })
+
+    sendBtn.addEventListener('click', async () => {
+      if (!current) return
+      const { order, quote } = current
+      const contact = form.elements.namedItem('contact')
+      if (!(contact instanceof HTMLInputElement) || contact.value.trim().length < 5) {
+        statusEl.textContent = 'Please add your WhatsApp number or email.'
+        contact?.focus?.()
+        return
+      }
+      const safeQuote = quote.ok ? quote : { total: '—', hours: order.hours, vehicle: 'sedan' }
+      const payload = { ...buildTaxiRequest(order, safeQuote), _form_started_at: startedAt }
+      sendBtn.disabled = true
+      statusEl.textContent = 'Sending…'
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+        statusEl.textContent = res.ok
+          ? 'Request sent. We will confirm with the driver and write back to you.'
+          : 'Could not send. Please write to us on WhatsApp.'
+      } catch {
+        statusEl.textContent = 'Could not send. Please write to us on WhatsApp.'
+      } finally {
+        sendBtn.disabled = false
+      }
+    })
+
+    syncDestinations()
+    render()
+  }
+</script>
+
+<style>
+  .taxi {
+    padding-top: calc(var(--header-space) + 2rem);
+    padding-bottom: 4rem;
+  }
+  .taxi__eyebrow {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+  .taxi__head h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.15;
+    margin: 0.4rem 0 0.8rem;
+  }
+  .taxi__lead {
+    max-width: 60ch;
+    color: var(--color-text-muted);
+  }
+  .taxi__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 2rem;
+    margin-top: 2rem;
+    align-items: start;
+  }
+  .taxi__form {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-soft);
+  }
+  .taxi__modes {
+    border: 0;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .taxi__mode input {
+    position: absolute;
+    opacity: 0;
+  }
+  .taxi__mode span {
+    display: inline-block;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+  }
+  .taxi__mode input:checked + span {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+  .taxi__mode input:focus-visible + span {
+    outline: 2px solid var(--color-aux);
+    outline-offset: 2px;
+  }
+  .taxi__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1rem;
+  }
+  .taxi__field {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+  }
+  .taxi__field[hidden] {
+    display: none;
+  }
+  .taxi__field--wide {
+    grid-column: 1 / -1;
+  }
+  .taxi__field em {
+    color: var(--color-text-muted);
+    font-style: normal;
+  }
+  .taxi__field input,
+  .taxi__field select,
+  .taxi__field textarea {
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .taxi__you {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--color-border);
+  }
+  .taxi__you h2 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    margin: 0 0 0.9rem;
+  }
+  .taxi__hp {
+    position: absolute;
+    left: -9999px;
+  }
+  .taxi__ticket {
+    position: sticky;
+    top: calc(var(--header-space) + 1rem);
+    background: var(--color-card);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    border: 2px dashed var(--color-accent);
+    box-shadow: var(--shadow-lift);
+  }
+  .taxi__ticket-label {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+  .taxi__price {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    color: var(--color-accent);
+    margin: 0.3rem 0;
+  }
+  .taxi__vehicle {
+    margin: 0 0 0.6rem;
+    font-weight: 500;
+  }
+  .taxi__breakdown {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.8rem;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+  .taxi__note {
+    font-size: 0.9rem;
+  }
+  .taxi__send {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.9rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .taxi__send:disabled {
+    opacity: 0.6;
+  }
+  .taxi__status {
+    min-height: 1.2em;
+    font-size: 0.9rem;
+  }
+  .taxi__small {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+  .taxi__preview {
+    white-space: pre-wrap;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem;
+  }
+  @media (max-width: 860px) {
+    .taxi__layout {
+      grid-template-columns: 1fr;
+    }
+    .taxi__ticket {
+      position: static;
+    }
+  }
+  @media (max-width: 520px) {
+    .taxi__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
