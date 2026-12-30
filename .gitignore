@@ -32,3 +32,9 @@ files
 
 # Private, full-resolution photoshoot imports; publish only optimized WebP assets.
 /new_photoshoots/
+
+# Weekly timetable check: local state, logs and settings (scripts/timetables-update.py)
+/.timetables/
+
+# Taxi orders in development (guest contacts); production uses systemd's StateDirectory
+/.data/

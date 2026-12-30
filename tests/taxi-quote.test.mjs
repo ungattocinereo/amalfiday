@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { TAXI_FARES, TAXI_PLACES } from '../src/data/taxi-fares.mjs'
+import { TAXI_FARES, TAXI_PLACES, TAXI_RULES } from '../src/data/taxi-fares.mjs'
 import {
   findFare,
   destinationsFrom,
@@ -8,6 +8,7 @@ import {
   pickVehicle,
   quoteTransfer,
   quoteHourly,
+  daySurcharge,
   formatDateIt,
   buildPartnerOrderIt,
   buildTaxiRequest,
@@ -100,4 +101,28 @@ test('contact payload fits the API limits and carries the order', () => {
   assert.equal(p.dates, '12 Jun 2027, 14:00')
   assert.ok(p.message.length <= 2000)
   assert.match(p.message, /Ordine per il partner/)
+})
+
+test('dearer days: made-up rules, only the dearest one counts', () => {
+  const rules = {
+    ...TAXI_RULES,
+    days: [
+      { id: 'weekend', label: 'Weekend', weekdays: [0, 6], add: 10 },
+      { id: 'holiday', label: 'Holiday', dates: ['12-25', '2027-03-28'], pct: 20 },
+      { id: 'winter', label: 'Winter break', season: { from: '12-28', to: '01-02' }, add: 5 },
+      { id: 'august', label: 'August weekend', weekdays: [6], season: { from: '08-01', to: '08-31' }, add: 15 },
+    ],
+  }
+  const on = (date) => daySurcharge(date, 100, rules)
+  assert.deepEqual(on('2027-07-14'), { amount: 0, label: '' })
+  assert.equal(on('2027-07-17').amount, 10)
+  assert.deepEqual(on('2027-03-28'), { amount: 20, label: 'Holiday' })
+  assert.equal(on('2028-03-28').amount, 0)
+  assert.deepEqual([on('2026-12-28').amount, on('2027-01-01').amount, on('2027-01-04').amount], [5, 5, 0])
+  assert.deepEqual([on('2027-08-14').amount, on('2027-08-15').amount], [15, 10])
+
+  const q = quoteTransfer({ ...base, date: '2026-12-25', time: '23:00', payment: 'card' }, rules)
+  assert.deepEqual([q.base, q.night, q.day, q.card, q.total], [160, 20, 32, 21, 233])
+  const h = quoteHourly({ hours: 3, date: '2027-07-17', payment: 'cash' }, rules)
+  assert.deepEqual([h.day, h.total], [10, 190])
 })

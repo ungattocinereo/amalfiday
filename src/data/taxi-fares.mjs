@@ -52,6 +52,15 @@ export const TAXI_RULES = Object.freeze({
   night: { from: '22:00', to: '06:30', surcharge: 20 },
   /** Paying the driver by card instead of cash. */
   cardPct: 10,
+  /**
+   * Dearer days: weekends, holidays, season. Empty until the partner agrees the rules.
+   * Each rule: { id, label, add: euros and/or pct: percent of the fare } plus the days it covers:
+   *   weekdays: [0..6], Sunday is 0
+   *   dates:    ['12-25', '2027-03-28'], every year or one exact day
+   *   season:   { from: '06-15', to: '09-15' }, both ends included, may cross New Year
+   * A rule with several of these needs all of them. When several rules match, only the dearest counts.
+   */
+  days: [],
   sedanMaxPassengers: 3,
   sedanMaxBags: 3,
   vanMaxPassengers: 7,

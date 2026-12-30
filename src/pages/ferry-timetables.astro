@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { site } from '../data/site'
-import { operators } from '../data/ferry-winter-2026'
+import { operators, operatorCards } from '../data/ferry-winter-2026'
 
 const pageTitle = 'Amalfi Coast Ferry Timetables | Winter 2026–27'
 const pageDescription = 'December ferry departures from Amalfi, Salerno and Positano, winter crossings to Capri and Naples, and the spring 2027 dates announced by the operators.'
-const pageUpdatedISO = '2026-12-05'
+const pageUpdatedISO = '2026-12-11'
 const shareImage = '/staticpages/timetables/ferry-approach-1920.webp'
 
 const heroSlides = [
@@ -130,6 +130,34 @@ const ferryJsonLd = [
 
 const isTimeHeader = (header: string) => ['Departures', 'Outbound', 'Return'].includes(header)
 const splitDepartures = (value: string) => value.split(', ')
+const isTimes = (value: string) => /^\d/.test(value)
+const isBothWays = (headers: string[]) => headers.join('|') === 'Route|Outbound|Return'
+const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const operatorImage = (name: string, width: number) => `/staticpages/timetables/operators/${name}-${width}.webp`
+const endedLabel = (status: string) => (status === 'dated' ? 'No sailings confirmed' : 'Timetable ended')
+
+const downloads = [
+  {
+    href: '/files/grassi-winter-2026-27.pdf',
+    icon: 'ph-file-pdf',
+    kind: 'PDF',
+    title: 'Grassi Junior winter timetable',
+    text: 'The three winter posters in one printable file.',
+  },
+  {
+    href: '/files/travelmar-fares-2026.pdf',
+    icon: 'ph-file-pdf',
+    kind: 'PDF',
+    title: 'Travelmar 2026 fares',
+    text: 'Fares only. December sailing times are in the tables below.',
+  },
+]
+
+const posters = [
+  { href: '/files/grassi-all-winter-202611.jpg', title: 'All crossings' },
+  { href: '/files/grassi-positano-winter-202611.jpg', title: 'Positano' },
+  { href: '/files/grassi-salerno-winter-202611.jpg', title: 'Salerno' },
+]
 
 ---
 
@@ -169,7 +197,7 @@ const splitDepartures = (value: string) => value.split(', ')
               and the first dates for next spring.
             </p>
             <div class="apt-hero__actions">
-              <a class="apt-hero__btn apt-hero__btn--primary" href="#travelmar">Browse departures</a>
+              <a class="apt-hero__btn apt-hero__btn--primary" href="#operators">Browse departures</a>
               <a class="apt-hero__btn apt-hero__btn--ghost" href="#download">Download PDFs</a>
             </div>
           </div>
@@ -200,123 +228,333 @@ const splitDepartures = (value: string) => value.split(', ')
     </div>
   </section>
 
-  <section class="section ferry-section" id="download" aria-labelledby="winter-heading">
+  <section class="section ferry-section" id="winter" aria-labelledby="winter-heading">
     <div class="container">
       <div class="ferry-header">
         <h2 id="winter-heading">Winter <span class="accent-italic">crossings</span></h2>
-        <p class="ferry-update">Checked <time datetime={pageUpdatedISO}>5 December 2026</time> · All times local to Italy</p>
+        <p class="ferry-update">Updated <time datetime={pageUpdatedISO}>11 December 2026</time> · All times local to Italy</p>
       </div>
-      <nav class="winter-links" aria-label="Jump to an operator’s departures">
-        {operators.map((operator) => <a href={`#${operator.id}`}>{operator.name} ↓</a>)}
-      </nav>
-      <div class="season-panels">
-        <article>
-          <h3>Take the timetable with you</h3>
-          <p>Grassi Junior’s three original winter posters are collected in one printable PDF. Travelmar’s PDF lists fares. Its December sailing times are in the tables below.</p>
-          <ul>
-            <li><a href="/files/grassi-winter-2026-27.pdf">Grassi Junior winter timetable (PDF)</a></li>
-            <li><a href="/files/travelmar-fares-2026.pdf">Travelmar 2026 fares (PDF)</a></li>
-          </ul>
-          <details class="originals">
-            <summary>Original Grassi Junior posters (JPEG)</summary>
-            <ul>
-              <li><a href="/files/grassi-all-winter-202611.jpg">All crossings</a></li>
-              <li><a href="/files/grassi-positano-winter-202611.jpg">Positano</a></li>
-              <li><a href="/files/grassi-salerno-winter-202611.jpg">Salerno</a></li>
-            </ul>
-          </details>
-        </article>
-        <article>
-          <h3>When seasonal routes return</h3>
-          <ul>
-            <li><strong>15 March 2027</strong> · <a href="https://www.grassiboatpositano.com/en/ferry-tickets">Grassi Junior</a> switches to its summer timetable.</li>
-            <li><strong>1 April 2027</strong> · NLG restores daily boats from Sorrento to Amalfi and Positano. Its Capri crossings also resume from <a href="https://www.nlg.it/en/routes/line-amalfi-capri/">Amalfi</a> and <a href="https://www.nlg.it/en/routes/line-positano-capri/">Positano</a>.</li>
-            <li><strong>2 April 2027</strong> · First Friday of Alicost’s April season for <a href="https://www.alicost.it/aliscafi-per-ischia/?year=2027">Ischia</a> and <a href="https://www.alicost.it/aliscafi-per-procida/?year=2027">Procida</a>. Boats run Friday to Sunday through 30 May, then daily from 1 June.</li>
-            <li><strong>April 2027</strong> · <a href="https://www.travelmar.it/en/timetable">Travelmar</a> lists Minori, Vietri sul Mare and Salerno’s Molo Manfredi for April. The exact day is still to be confirmed.</li>
-          </ul>
-        </article>
+      <p class="ferry-intro">
+        Five operators sail this winter. Two run every day and the others on set days.
+        Choose an operator for its departures.
+      </p>
+
+      <ul class="op-cards" id="operators">
+        {operators.map((operator) => {
+          const card = operatorCards[operator.id]
+          return (
+            <li
+              class={`op-card op-card--${card.status}`}
+              data-valid-until={card.validUntil}
+              data-ended-label={endedLabel(card.status)}
+            >
+              <a class="op-card__link" href={`#${operator.id}`}>
+                <div class="op-card__media">
+                  <img
+                    src={operatorImage(card.image, 480)}
+                    srcset={`${operatorImage(card.image, 480)} 480w, ${operatorImage(card.image, 960)} 960w`}
+                    sizes="(max-width: 640px) 45vw, 230px"
+                    width="480"
+                    height="298"
+                    style={card.imagePosition ? { objectPosition: card.imagePosition } : undefined}
+                    alt={card.imageAlt}
+                    loading="lazy"
+                  />
+                  <span class={`op-status op-status--${card.status}`}>
+                    <span class="op-status__dot" aria-hidden="true"></span>
+                    <span data-status-label>{card.statusLabel}</span>
+                  </span>
+                </div>
+                <div class="op-card__body">
+                  <h3>{operator.name}</h3>
+                  <p class="op-card__valid">{card.validLabel}</p>
+                  <p class="op-card__serves">{card.serves.join(' · ')}</p>
+                  <ul class="op-card__paused" aria-label="Not sailing this winter">
+                    {card.paused.map((item) => (
+                      <li>
+                        <i class="ph ph-snowflake" aria-hidden="true"></i>
+                        <span>{item.route} <em>{item.back}</em></span>
+                      </li>
+                    ))}
+                  </ul>
+                  <span class="op-card__cta">Departures <i class="ph ph-arrow-down" aria-hidden="true"></i></span>
+                </div>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+      <p class="op-legend">
+        <i class="ph ph-snowflake" aria-hidden="true"></i>
+        Paused for winter, with the date the route is due back.
+      </p>
+
+      <div class="week-block">
+        <h3 id="week-heading">The winter week</h3>
+        <p class="week-block__lead">Which days each operator sails. Today is outlined.</p>
+        <table class="week-table" aria-labelledby="week-heading">
+          <thead>
+            <tr>
+              <th scope="col" class="week-table__corner"><span class="sr-only">Operator</span></th>
+              {weekDays.map((day, i) => <th scope="col" data-weekday={i}>{day}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {operators.map((operator) => {
+              const card = operatorCards[operator.id]
+              return (
+                <tr data-valid-until={card.validUntil}>
+                  <th scope="row">
+                    <a href={`#${operator.id}`}>{operator.name}</a>
+                    <span>{card.weekNote}</span>
+                  </th>
+                  {card.week.map((label, i) => (
+                    <td data-weekday={i} class={label ? `week-cell week-cell--${card.status}` : 'week-cell week-cell--off'}>
+                      {label ? (
+                        <span class="week-cell__mark">
+                          <i class="ph-fill ph-boat" aria-hidden="true"></i>
+                          <span class="week-cell__label">{label}</span>
+                        </span>
+                      ) : (
+                        <span class="sr-only">No sailings</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       </div>
-      <p class="season-note"><strong>Awaiting dates.</strong> NLG’s last published timetables from <a href="https://www.nlg.it/en/routes/salerno-molo-manfredi-amalfi/">Salerno Manfredi</a> and <a href="https://www.nlg.it/en/routes/c-m-stabia-amalfi-m-n-picasso/">Castellammare</a> to Amalfi ended in November. <a href="https://www.alicost.it/aliscafi-amalfi-positano-sorrento/?year=2027">Alicost</a> has yet to announce its Sorrento dates. For Positano Jet, use the <a href="#positano-jet">dated winter departures</a> below. Its printed autumn timetable ended on 31 October.</p>
+
+      <div class="returns" id="returns">
+        <h3>When seasonal routes return</h3>
+        <ol class="timeline">
+          <li>
+            <p class="timeline__date"><strong>15</strong> March 2027</p>
+            <p><a href="https://www.grassiboatpositano.com/en/ferry-tickets">Grassi Junior</a> switches to its summer timetable.</p>
+          </li>
+          <li>
+            <p class="timeline__date"><strong>1</strong> April 2027</p>
+            <p>NLG restores daily boats from Sorrento to Amalfi and Positano. Its Capri crossings also resume from <a href="https://www.nlg.it/en/routes/line-amalfi-capri/">Amalfi</a> and <a href="https://www.nlg.it/en/routes/line-positano-capri/">Positano</a>.</p>
+          </li>
+          <li>
+            <p class="timeline__date"><strong>2</strong> April 2027</p>
+            <p>First Friday of Alicost’s April season for <a href="https://www.alicost.it/aliscafi-per-ischia/?year=2027">Ischia</a> and <a href="https://www.alicost.it/aliscafi-per-procida/?year=2027">Procida</a>. Boats run Friday to Sunday through 30 May, then daily from 1 June.</p>
+          </li>
+          <li class="timeline__item--open">
+            <p class="timeline__date"><strong>April</strong> 2027 · day to be confirmed</p>
+            <p><a href="https://www.travelmar.it/en/timetable">Travelmar</a> lists Minori, Vietri sul Mare and Salerno’s Molo Manfredi for April.</p>
+          </li>
+        </ol>
+        <p class="season-note"><i class="ph ph-hourglass-medium" aria-hidden="true"></i><span><strong>Awaiting dates.</strong> NLG’s last published timetables from <a href="https://www.nlg.it/en/routes/salerno-molo-manfredi-amalfi/">Salerno Manfredi</a> and <a href="https://www.nlg.it/en/routes/c-m-stabia-amalfi-m-n-picasso/">Castellammare</a> to Amalfi ended in November. <a href="https://www.alicost.it/aliscafi-amalfi-positano-sorrento/?year=2027">Alicost</a> has yet to announce its Sorrento dates or its January sailings. For Positano Jet, use the <a href="#positano-jet">dated winter departures</a> below. Its printed autumn timetable ended on 31 October.</span></p>
+      </div>
     </div>
   </section>
 
-  {operators.map((operator) => (
-    <section class="operator-section" id={operator.id}>
-      <div class="container">
-        <header class="operator-header">
-          <h2>{operator.name}</h2>
-          <p>{operator.summary}</p>
-        </header>
+  <section class="download-band" id="download" aria-labelledby="download-heading">
+    <div class="container">
+      <div class="download-band__head">
+        <h2 id="download-heading">Take the timetables <span class="accent-italic">with you</span></h2>
+        <p>Save a copy to your phone before you leave for the pier, or print it.</p>
+      </div>
+      <ul class="download-grid">
+        {downloads.map((file) => (
+          <li>
+            <a class="download-tile" href={file.href}>
+              <i class={`ph ${file.icon} download-tile__icon`} aria-hidden="true"></i>
+              <span class="download-tile__text">
+                <strong>{file.title}</strong>
+                <span>{file.text}</span>
+              </span>
+              <span class="download-tile__kind">{file.kind} <i class="ph ph-download-simple" aria-hidden="true"></i></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="poster-row">
+        <p>Original Grassi Junior posters</p>
+        <ul>
+          {posters.map((poster) => (
+            <li>
+              <a href={poster.href}>
+                <i class="ph ph-image" aria-hidden="true"></i>
+                {poster.title}
+                <span>JPEG</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
 
-        <div class="operator-sticky-label" aria-label={`Current ferry operator: ${operator.name}`}>
-          <div class="operator-pill">
-            <i class="ph ph-boat" aria-hidden="true"></i>
-            <strong>{operator.name}</strong>
+  {operators.map((operator) => {
+    const card = operatorCards[operator.id]
+    const hasReturns = operator.tables.some((table) => isBothWays(table.headers))
+    return (
+      <section class="operator-section" id={operator.id}>
+        <div class="container">
+          <header
+            class="operator-header operator-header--media"
+            data-valid-until={card.validUntil}
+            data-ended-label={endedLabel(card.status)}
+          >
+            <img
+              class="operator-header__img"
+              src={operatorImage(card.image, 480)}
+              srcset={`${operatorImage(card.image, 480)} 480w, ${operatorImage(card.image, 960)} 960w`}
+              sizes="(max-width: 640px) 92px, 220px"
+              width="480"
+              height="298"
+              style={card.imagePosition ? { objectPosition: card.imagePosition } : undefined}
+              alt=""
+              loading="lazy"
+            />
+            <div class="operator-header__copy">
+              <p class="operator-header__meta">
+                <span class={`op-status op-status--${card.status} op-status--flat`}>
+                  <span class="op-status__dot" aria-hidden="true"></span>
+                  <span data-status-label>{card.statusLabel}</span>
+                </span>
+                <span class="operator-header__valid">{card.validLabel}</span>
+              </p>
+              <h2>{operator.name}</h2>
+            </div>
+            <p class="operator-header__summary">{operator.summary}</p>
+          </header>
+
+          <div class="operator-sticky-label" aria-label={`Current ferry operator: ${operator.name}`}>
+            <div class="operator-pill">
+              <i class="ph ph-boat" aria-hidden="true"></i>
+              <strong>{operator.name}</strong>
+            </div>
+            <div class="operator-route-note" aria-live="polite">
+              <i class="ph ph-map-pin" aria-hidden="true"></i>
+              <span data-current-route>{operator.tables[0].title}</span>
+            </div>
           </div>
-          <div class="operator-route-note" aria-live="polite">
-            <i class="ph ph-map-pin" aria-hidden="true"></i>
-            <span data-current-route>{operator.tables[0].title}</span>
+
+          <div class="operator-tools">
+            <nav class="source-links" aria-label={`${operator.name} official timetables`}>
+              {operator.sources.map(([label, url]) => <a href={url}>{label} <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>)}
+            </nav>
+            {hasReturns && (
+              <p class="chip-legend" aria-hidden="true">
+                <span class="chip chip--out">Outbound</span>
+                <span class="chip chip--back">Return</span>
+                <span class="chip chip--back"><span class="chip chip--back chip--last">17:25</span>&ensp;last boat back</span>
+              </p>
+            )}
           </div>
-        </div>
 
-        <nav class="winter-links" aria-label={`${operator.name} official timetables`}>
-          {operator.sources.map(([label, url]) => <a href={url}>{label} ↗</a>)}
-        </nav>
+          <div class="schedule-stack">
+            {operator.tables.map((table, tableIndex) => (
+              <article
+                class="schedule-card"
+                id={`${operator.id}-${tableIndex + 1}`}
+                data-route-label={table.title}
+              >
+                <div class="schedule-card__header">
+                  <i class={`ph ${isBothWays(table.headers) ? 'ph-calendar-dots' : 'ph-anchor-simple'}`} aria-hidden="true"></i>
+                  <h3>{table.title}</h3>
+                </div>
 
-        <div class="schedule-stack">
-          {operator.tables.map((table, tableIndex) => (
-            <article
-              class="schedule-card"
-              id={`${operator.id}-${tableIndex + 1}`}
-              data-route-label={table.title}
-            >
-              <div class="schedule-card__header">
-                <h3>{table.title}</h3>
-              </div>
-
-              <div class="table-scroll">
-                <table aria-label={`${operator.name} · ${table.title}`}>
-                  <thead>
-                    <tr>
-                      {table.headers.map((header) => (
-                        <th scope="col">{header}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {table.rows.map((row) => (
-                      <tr>
-                        {table.headers.map((header, cellIndex) => {
-                          const cell = row[cellIndex] ?? ''
+                {isBothWays(table.headers) ? (
+                  <div class="table-scroll">
+                    <table class="route-table" aria-label={`${operator.name} · ${table.title}`}>
+                      <thead>
+                        <tr>
+                          <th scope="col">Route</th>
+                          <th scope="col"><i class="ph ph-arrow-right" aria-hidden="true"></i> Outbound</th>
+                          <th scope="col"><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Return</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {table.rows.map(([route, outbound, back]) => {
+                          const [from, to] = route.split(' → ')
+                          const backTimes = isTimes(back) ? splitDepartures(back) : []
                           return (
-                            <td data-label={header}>
-                              {isTimeHeader(header) && /^\d/.test(cell) ? (
+                            <tr>
+                              <th scope="row" class="route-cell">
+                                <span class="route-cell__from">{from}</span>
+                                <i class="ph ph-arrows-left-right" aria-hidden="true"></i>
+                                <span class="sr-only"> to </span>
+                                <span class="route-cell__to">{to}</span>
+                              </th>
+                              <td class="leg leg--out">
+                                <span class="leg__label"><i class="ph ph-arrow-right" aria-hidden="true"></i> From {from}</span>
                                 <div class="time-list">
-                                  {splitDepartures(cell).map((time) => (
-                                    <span>{time}</span>
-                                  ))}
+                                  {splitDepartures(outbound).map((time) => <span class="chip chip--out">{time}</span>)}
                                 </div>
-                              ) : header === 'Fare' ? (
-                                <strong class="fare-value">€{cell}</strong>
-                              ) : cell ? (
-                                <span>{cell}</span>
-                              ) : (
-                                <span class="empty-cell">-</span>
-                              )}
-                            </td>
+                              </td>
+                              <td class="leg leg--back">
+                                <span class="leg__label"><i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Back from {to}</span>
+                                {backTimes.length ? (
+                                  <div class="time-list">
+                                    {backTimes.map((time, i) => (
+                                      <span class={`chip chip--back ${i === backTimes.length - 1 ? 'chip--last' : ''}`}>
+                                        {time}
+                                        {i === backTimes.length - 1 && <span class="sr-only"> (last boat back)</span>}
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <span class="no-return"><i class="ph ph-warning" aria-hidden="true"></i> {back}</span>
+                                )}
+                              </td>
+                            </tr>
                           )
                         })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </article>
-          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div class="table-scroll">
+                    <table class="plain-table" aria-label={`${operator.name} · ${table.title}`}>
+                      <thead>
+                        <tr>
+                          {table.headers.map((header) => (
+                            <th scope="col">{header}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {table.rows.map((row) => (
+                          <tr>
+                            {table.headers.map((header, cellIndex) => {
+                              const cell = row[cellIndex] ?? ''
+                              return (
+                                <td data-label={header}>
+                                  {isTimeHeader(header) && isTimes(cell) ? (
+                                    <div class="time-list">
+                                      {splitDepartures(cell).map((time) => (
+                                        <span class="chip chip--out">{time}</span>
+                                      ))}
+                                    </div>
+                                  ) : header === 'Fare' ? (
+                                    <strong class="fare-value">€{cell}</strong>
+                                  ) : cell ? (
+                                    <span>{cell}</span>
+                                  ) : (
+                                    <span class="empty-cell">-</span>
+                                  )}
+                                </td>
+                              )
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
-  ))}
+      </section>
+    )
+  })}
 
   <section class="section ferry-faq" aria-labelledby="ferry-faq-title">
     <div class="container">
@@ -460,6 +698,26 @@ const splitDepartures = (value: string) => value.split(', ')
     updateCurrentRoutes()
     window.addEventListener('scroll', requestUpdate, { passive: true })
     window.addEventListener('resize', requestUpdate)
+  })()
+  // Mark today in the winter week and grey out operators whose published sailings have passed.
+  ;(function () {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short',
+    }).formatToParts(new Date())
+    const get = (type) => parts.find((part) => part.type === type)?.value
+    const today = `${get('year')}-${get('month')}-${get('day')}`
+    const weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(get('weekday'))
+
+    document.querySelectorAll(`.week-table [data-weekday="${weekday}"]`).forEach((cell) => {
+      cell.classList.add('is-today')
+    })
+
+    document.querySelectorAll('[data-valid-until]').forEach((element) => {
+      if (today <= element.dataset.validUntil) return
+      element.classList.add('is-ended')
+      const label = element.querySelector('[data-status-label]')
+      if (label && element.dataset.endedLabel) label.textContent = element.dataset.endedLabel
+    })
   })()
 </script>
 
@@ -737,32 +995,37 @@ const splitDepartures = (value: string) => value.split(', ')
     to { opacity: 1; transform: translateY(0); }
   }
 
-  .ferry-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--color-accent);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 400;
-    line-height: 1.1;
-    letter-spacing: 0;
-    text-transform: uppercase;
-  }
-
   .ferry-section {
+    --status-daily: #17824a;
+    --status-limited: #b77400;
+    --status-dated: var(--color-accent);
+    --status-paused: #7b808a;
     background: var(--color-bg);
     scroll-margin-top: calc(var(--header-space) + 1rem);
+  }
+
+  .operator-section {
+    --status-daily: #17824a;
+    --status-limited: #b77400;
+    --status-dated: var(--color-accent);
+    --status-paused: #7b808a;
+  }
+
+  :global([data-theme='night']) .ferry-section,
+  :global([data-theme='night']) .operator-section {
+    --status-daily: #45c986;
+    --status-limited: #ffc300;
   }
 
   .ferry-header {
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    margin-bottom: 1.2rem;
+    margin-bottom: 1rem;
   }
 
-  .ferry-header h2 {
+  .ferry-header h2,
+  .download-band h2 {
     margin: 0;
     font-family: var(--font-display);
     font-size: clamp(2.3rem, 5vw, 5rem);
@@ -771,54 +1034,567 @@ const splitDepartures = (value: string) => value.split(', ')
   }
 
   .ferry-update {
+    margin: 0;
     font-family: var(--font-mono);
     font-size: 0.9rem;
     color: var(--color-text-muted);
   }
 
-  .winter-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .65rem 1.4rem;
-    margin: 1.25rem 0 2rem;
+  .ferry-intro {
+    max-width: 60ch;
+    margin: 0 0 1.75rem;
+    color: var(--color-text-muted);
+    font-size: 1.05rem;
+    line-height: 1.6;
   }
 
-  .winter-links a, .season-panels a, .season-note a {
+  .ferry-section a:not(.op-card__link),
+  .download-band .poster-row a {
     color: var(--color-text);
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
-    text-underline-offset: .22em;
+    text-underline-offset: 0.22em;
   }
 
-  .season-panels {
+  /* Operator cards */
+  .op-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    scroll-margin-top: calc(var(--header-space) + 1rem);
   }
 
-  .season-panels article {
-    padding: clamp(1.25rem, 3vw, 2rem);
+  .op-card {
+    display: flex;
+    min-width: 0;
+  }
+
+  .op-card__link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-card);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   }
 
-  .originals { margin-top: 1rem; }
-  .originals summary { cursor: pointer; }
-  .season-panels h3 { margin: 0 0 .8rem; }
-  .season-panels p { margin: 0; }
-  .season-panels ul { padding-inline-start: 1.15rem; margin-bottom: 0; }
-  .season-panels li + li { margin-top: .65rem; }
-  .season-note { max-width: 80ch; margin: 1.4rem 0 0; color: var(--color-text-muted); }
+  .op-card__link:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+    box-shadow: var(--shadow-soft);
+    color: var(--color-text);
+    text-decoration: none;
+  }
 
+  .op-card__link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .op-card__media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+
+  .op-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: filter 0.3s ease;
+  }
+
+  .op-status {
+    position: absolute;
+    left: 0.55rem;
+    bottom: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: calc(100% - 1.1rem);
+    padding: 0.3rem 0.6rem 0.3rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #1a1a1a;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.15;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+
+  .op-status--flat {
+    position: static;
+    max-width: none;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    color: var(--color-text);
+    box-shadow: none;
+  }
+
+  .op-status__dot {
+    flex: 0 0 auto;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--status-paused);
+  }
+
+  .op-status--daily .op-status__dot { background: var(--status-daily); }
+  .op-status--limited .op-status__dot { background: var(--status-limited); }
+  .op-status--dated .op-status__dot { background: var(--status-dated); }
+
+  .op-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.85rem 0.9rem 0.9rem;
+  }
+
+  .op-card__body h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    line-height: 1.2;
+  }
+
+  .op-card__valid {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--color-text);
+  }
+
+  .op-card__serves {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .op-card__paused {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.15rem 0 0;
+    padding: 0.55rem 0 0;
+    border-top: 1px dashed var(--color-border);
+    list-style: none;
+  }
+
+  .op-card__paused li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .op-card__paused i,
+  .op-legend i {
+    margin-top: 0.12em;
+    color: var(--color-aux-2);
+  }
+
+  .op-card__paused em {
+    display: inline-block;
+    padding: 0.05rem 0.38rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-aux-2) 13%, var(--color-card));
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-style: normal;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .op-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 0.45rem;
+    color: var(--color-accent);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  /* Set by the script once the published sailings have passed. */
+  .op-card.is-ended .op-card__media img,
+  .operator-header.is-ended .operator-header__img {
+    filter: grayscale(1) opacity(0.7);
+  }
+
+  .is-ended .op-status__dot {
+    background: var(--status-paused);
+  }
+
+  .op-legend {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0.9rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.84rem;
+  }
+
+  /* The winter week */
+  .week-block,
+  .returns {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .week-block h3,
+  .returns h3 {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 2.6vw, 2rem);
+    line-height: 1.15;
+  }
+
+  .week-block__lead {
+    margin: 0 0 1rem;
+    color: var(--color-text-muted);
+  }
+
+  .week-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0.3rem;
+    table-layout: fixed;
+    margin: 0 -0.3rem;
+  }
+
+  .week-table thead th {
+    padding: 0.3rem 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .week-table__corner {
+    width: 30%;
+  }
+
+  .week-table tbody th {
+    padding: 0.5rem 0.6rem 0.5rem 0;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .week-table tbody th a {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .week-table tbody th span {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  .week-cell {
+    height: 3.6rem;
+    padding: 0.3rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .week-cell--off {
+    background:
+      repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--color-text) 5%, transparent) 6px 7px),
+      var(--color-surface);
+  }
+
+  .week-cell--daily { background: color-mix(in srgb, var(--status-daily) 15%, var(--color-card)); }
+  .week-cell--limited { background: color-mix(in srgb, var(--status-limited) 17%, var(--color-card)); }
+  .week-cell--dated { background: color-mix(in srgb, var(--status-dated) 14%, var(--color-card)); }
+
+  .week-cell--daily i { color: var(--status-daily); }
+  .week-cell--limited i { color: var(--status-limited); }
+  .week-cell--dated i { color: var(--status-dated); }
+
+  .week-cell__mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    font-size: 1rem;
+  }
+
+  .week-cell__label {
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .week-table .is-today.week-cell {
+    border-color: var(--color-text);
+  }
+
+  .week-table thead .is-today {
+    color: var(--color-text);
+  }
+
+  .week-table thead .is-today::after {
+    content: ' · today';
+  }
+
+  .week-table tr.is-ended .week-cell:not(.week-cell--off) {
+    background: var(--color-surface);
+  }
+
+  .week-table tr.is-ended .week-cell i {
+    color: var(--status-paused);
+  }
+
+  /* Seasonal returns */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin: 1.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timeline li {
+    position: relative;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--color-accent);
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    top: -0.45rem;
+    left: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .timeline .timeline__item--open {
+    border-top-style: dashed;
+  }
+
+  .timeline .timeline__item--open::before {
+    background: var(--color-bg);
+  }
+
+  .timeline p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .timeline .timeline__date {
+    margin-bottom: 0.5rem;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+  }
+
+  .timeline__date strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.6vw, 2.9rem);
+    font-weight: 400;
+    line-height: 1;
+    text-transform: none;
+  }
+
+  .season-note {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.7rem;
+    max-width: 86ch;
+    margin: 1.75rem 0 0;
+    padding: 1rem 1.1rem;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
+
+  .season-note > i {
+    margin-top: 0.2em;
+    color: var(--color-accent);
+    font-size: 1.15rem;
+  }
+
+  /* Downloads */
+  .download-band {
+    padding: clamp(3rem, 7vw, 4.5rem) 0;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    scroll-margin-top: var(--header-space);
+  }
+
+  .download-band h2 {
+    font-size: clamp(1.9rem, 4vw, 3.2rem);
+    line-height: 1.05;
+  }
+
+  .download-band__head p {
+    margin: 0.7rem 0 0;
+    color: var(--color-text-muted);
+  }
+
+  .download-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .download-tile {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 5rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-card);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .download-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-soft);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .download-tile__icon {
+    color: var(--color-accent);
+    font-size: 2.1rem;
+  }
+
+  .download-tile__text {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .download-tile__text strong {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    line-height: 1.25;
+  }
+
+  .download-tile__text span {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .download-tile__kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .poster-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-top: 1.1rem;
+  }
+
+  .poster-row p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+  }
+
+  .poster-row ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .download-band .poster-row a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-card);
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .download-band .poster-row a:hover {
+    border-color: var(--color-accent);
+  }
+
+  .poster-row a i {
+    color: var(--color-accent);
+  }
+
+  .poster-row a span {
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+  }
+
+  /* Operator sections */
   .operator-section {
     padding: 5rem 0;
     background: var(--color-bg);
     border-top: 1px solid var(--color-border);
-    scroll-margin-top: calc(var(--header-space) + 90px);
+    scroll-margin-top: calc(var(--header-space) + 1rem);
   }
 
-  .operator-section:nth-of-type(odd) {
+  .operator-section:nth-of-type(even) {
     background: var(--color-surface);
   }
 
@@ -842,6 +1618,50 @@ const splitDepartures = (value: string) => value.split(', ')
     line-height: 1.65;
   }
 
+  .operator-header--media {
+    display: grid;
+    grid-template-columns: clamp(9rem, 20vw, 13.5rem) minmax(0, 1fr);
+    grid-template-areas:
+      'img copy'
+      'img summary';
+    column-gap: clamp(1.1rem, 3vw, 2.2rem);
+    align-items: start;
+  }
+
+  .operator-header__img {
+    grid-area: img;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  .operator-header__copy {
+    grid-area: copy;
+    min-width: 0;
+  }
+
+  .operator-header__summary {
+    grid-area: summary;
+  }
+
+  .operator-header .operator-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.8rem;
+    max-width: none;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .operator-header__valid {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+
   .operator-sticky-label {
     position: sticky;
     top: calc(var(--header-space) + 0.75rem);
@@ -857,8 +1677,7 @@ const splitDepartures = (value: string) => value.split(', ')
 
   .operator-pill,
   .operator-route-note {
-    min-height: 2.65rem;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+    min-height: 2.4rem;
     pointer-events: auto;
   }
 
@@ -896,10 +1715,10 @@ const splitDepartures = (value: string) => value.split(', ')
     gap: 0.45rem;
     min-width: 0;
     padding: 0.5rem 0.78rem;
-    border: 1px solid rgba(26, 26, 26, 0.1);
+    border: 1px solid var(--color-border);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.96);
-    color: #1a1a1a;
+    background: var(--color-nav-bg-strong);
+    color: var(--color-text);
   }
 
   .operator-route-note i {
@@ -918,33 +1737,79 @@ const splitDepartures = (value: string) => value.split(', ')
     overflow-wrap: anywhere;
   }
 
+  .operator-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem 1.5rem;
+    margin: 0 0 1.25rem;
+  }
 
+  .source-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
 
+  .source-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-card);
+    color: var(--color-text);
+    font-size: 0.88rem;
+    text-decoration: none;
+  }
+
+  .source-links a:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .source-links i {
+    color: var(--color-accent);
+  }
+
+  .chip-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  /* Timetables sit straight on the page: hairlines only, no boxes or shadows. */
   .schedule-stack {
     display: grid;
-    gap: 1.3rem;
+    gap: clamp(2.5rem, 5vw, 3.5rem);
   }
 
   .schedule-card {
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-card);
-    box-shadow: var(--shadow-soft);
     scroll-margin-top: calc(var(--header-space) + 90px);
   }
 
   .schedule-card__header {
-    padding: 1.1rem;
-    border-bottom: 1px solid var(--color-border);
-    background:
-      linear-gradient(135deg, rgba(0, 156, 255, 0.08), transparent 48%),
-      color-mix(in srgb, var(--color-card) 90%, var(--color-surface));
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .schedule-card__header i {
+    color: var(--color-accent);
+    font-size: 1.15rem;
+    transform: translateY(0.1em);
   }
 
   .schedule-card h3 {
-    margin: 0.3rem 0 0;
-    font-size: clamp(1.2rem, 2vw, 1.65rem);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
     line-height: 1.15;
   }
 
@@ -953,78 +1818,159 @@ const splitDepartures = (value: string) => value.split(', ')
     -webkit-overflow-scrolling: touch;
   }
 
-  table {
+  .schedule-card table {
     width: 100%;
     table-layout: auto;
     border-collapse: collapse;
   }
 
-  th,
-  td {
-    padding: 0.95rem 1rem;
+  .schedule-card th,
+  .schedule-card td {
+    padding: 0.8rem 1rem 0.8rem 0;
     border-bottom: 1px solid var(--color-border);
     text-align: left;
-    vertical-align: top;
+    vertical-align: baseline;
   }
 
-  th {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--color-text);
-    color: var(--color-bg);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
+  .schedule-card thead th {
+    padding-block: 0.55rem;
+    border-bottom-color: color-mix(in srgb, var(--color-text) 32%, transparent);
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
   }
 
-  tbody tr:last-child td {
+  .schedule-card thead th i {
+    vertical-align: -0.1em;
+  }
+
+  .schedule-card tbody tr:last-child > * {
     border-bottom: 0;
   }
 
-  tbody tr:hover {
-    background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+  .plain-table td:first-child {
+    font-weight: 700;
   }
 
-  td:first-child {
-    font-weight: 800;
+  .route-table {
+    table-layout: fixed;
+  }
+
+  .route-table thead th:first-child { width: 34%; }
+  .route-table thead th:nth-child(2) { width: 33%; }
+
+  .route-cell {
+    font-weight: 400;
+  }
+
+  .route-cell i {
+    margin: 0 0.3rem;
+    color: var(--color-text-muted);
+    vertical-align: -0.1em;
+  }
+
+  .route-cell__from,
+  .route-cell__to {
+    font-weight: 700;
+  }
+
+  .leg__label {
+    display: none;
   }
 
   .time-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-
+    align-items: baseline;
+    gap: 0.35rem 0.95rem;
   }
 
-  .time-list span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 30px;
-    padding: 0.32rem 0.52rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-card));
-    color: var(--color-text);
+  /* Times are plain figures. Colour says the direction, a pill marks the last boat back. */
+  .chip {
     font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip--back {
+    --back: var(--color-aux);
+    color: var(--back);
+  }
+
+  :global([data-theme='night']) .chip--back {
+    --back: #6fb4ff;
+  }
+
+  .chip--last {
+    margin: 0 -0.15rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--back);
+    color: #fff;
+  }
+
+  :global([data-theme='night']) .chip--last {
+    color: #0f1115;
+  }
+
+  .chip-legend {
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+  }
+
+  .chip-legend .chip {
+    font-family: var(--font-body);
     font-size: 0.82rem;
-    font-weight: 700;
+    font-weight: 500;
+  }
+
+  .no-return {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .no-return i {
+    color: var(--color-accent);
+    transform: translateY(0.12em);
   }
 
   .fare-value {
-    display: inline-flex;
-    align-items: center;
-    min-height: 30px;
-    padding: 0.3rem 0.55rem;
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--color-aux) 10%, var(--color-card));
-    color: var(--color-text);
     font-family: var(--font-mono);
+    font-weight: 600;
     white-space: nowrap;
+  }
+
+  .plain-table td[data-label='Journey time'] {
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+  }
+
+  .plain-table td[data-label='Fare'],
+  .plain-table thead th:last-child {
+    padding-right: 0;
+    text-align: right;
+  }
+
+  .plain-table:not(:has(td[data-label='Fare'])) thead th:last-child {
+    text-align: left;
   }
 
   .empty-cell {
     color: var(--color-text-muted);
+  }
+
+  @media (max-width: 1080px) {
+    .op-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   @media (max-width: 900px) {
@@ -1048,6 +1994,35 @@ const splitDepartures = (value: string) => value.split(', ')
     .operator-sticky-label {
       top: 76px;
     }
+
+    .timeline {
+      grid-template-columns: 1fr;
+      gap: 0;
+      margin-left: 0.4rem;
+    }
+
+    .timeline li {
+      padding: 0 0 1.5rem 1.4rem;
+      border-top: 0;
+      border-left: 2px solid var(--color-accent);
+    }
+
+    .timeline .timeline__item--open {
+      border-left-style: dashed;
+    }
+
+    .timeline li::before {
+      top: 0;
+      left: -0.45rem;
+    }
+
+    .timeline li:last-child {
+      padding-bottom: 0;
+    }
+
+    .download-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 640px) {
@@ -1055,8 +2030,96 @@ const splitDepartures = (value: string) => value.split(', ')
       font-size: clamp(2.4rem, 10vw, 3.8rem);
     }
 
+    .op-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+
+    .op-card:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .op-card:first-child .op-card__media {
+      aspect-ratio: 16 / 7;
+    }
+
+    .op-card__body {
+      padding: 0.7rem 0.75rem 0.8rem;
+    }
+
+    /* Week table: operator name on its own line, seven day cells below. */
+    .week-table,
+    .week-table thead,
+    .week-table tbody {
+      display: block;
+      margin: 0;
+    }
+
+    .week-table tr {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.25rem;
+    }
+
+    .week-table__corner {
+      display: none;
+    }
+
+    .week-table thead {
+      padding: 0.2rem 0 0.5rem;
+    }
+
+    .week-table thead .is-today::after {
+      content: none;
+    }
+
+    .week-table thead .is-today {
+      border-bottom: 2px solid var(--color-text);
+    }
+
+    .week-table tbody tr {
+      padding: 0.75rem 0;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .week-table tbody th {
+      grid-column: 1 / -1;
+      display: block;
+      padding: 0 0 0.35rem;
+    }
+
+    .week-cell {
+      display: grid;
+      place-items: center;
+      height: 2.5rem;
+      padding: 0;
+    }
+
+    .week-cell__label {
+      display: none;
+    }
+
     .operator-section {
       padding: 3.5rem 0;
+    }
+
+    .operator-header--media {
+      grid-template-columns: 5.75rem minmax(0, 1fr);
+      grid-template-areas:
+        'img copy'
+        'summary summary';
+      align-items: center;
+      row-gap: 1rem;
+    }
+
+    .operator-header__img {
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+    }
+
+    .operator-header--media h2 {
+      margin-bottom: 0;
+      font-size: clamp(1.9rem, 9vw, 2.6rem);
     }
 
     .operator-sticky-label {
@@ -1077,37 +2140,105 @@ const splitDepartures = (value: string) => value.split(', ')
       padding: 0.48rem 0.62rem;
     }
 
-    table {
-      table-layout: fixed;
+    .download-tile {
+      grid-template-columns: auto 1fr;
     }
 
-    .time-list {
-      gap: .2rem;
+    .download-tile__kind {
+      grid-column: 2;
+      justify-self: start;
     }
 
-    .time-list span {
-      min-height: 1.5rem;
-      padding: .12rem .25rem;
-      font-size: .73rem;
+    /* Timetables: one block per route, split by hairlines. */
+    .schedule-card table,
+    .schedule-card tbody,
+    .schedule-card tr,
+    .schedule-card td,
+    .schedule-card tbody th {
+      display: block;
     }
 
-    th {
-      font-size: .64rem;
+    .schedule-card thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
 
-    td {
-      font-size: .85rem;
-      overflow-wrap: anywhere;
+    .schedule-card table {
+      border-top: 1px solid color-mix(in srgb, var(--color-text) 32%, transparent);
     }
 
-    .fare-value {
-      padding: .15rem .2rem;
+    .schedule-card tbody tr {
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--color-border);
     }
 
-    .schedule-card td, .schedule-card th {
-      padding: .65rem .35rem;
+    .schedule-card tbody tr:last-child {
+      border-bottom: 0;
     }
 
+    .schedule-card tbody th,
+    .schedule-card td {
+      padding: 0;
+      border: 0;
+    }
+
+    .route-cell {
+      margin-bottom: 0.4rem;
+      font-size: 1.02rem;
+    }
+
+    .schedule-card td.leg {
+      display: grid;
+      grid-template-columns: 6.6rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 0.6rem;
+      padding: 0.12rem 0;
+    }
+
+    .leg__label {
+      display: block;
+      color: var(--color-text-muted);
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+
+    .leg__label i {
+      vertical-align: -0.1em;
+    }
+
+    .plain-table tbody tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.3rem 0.75rem;
+      align-items: baseline;
+    }
+
+    .plain-table td:first-child {
+      font-size: 1.02rem;
+    }
+
+    .plain-table td[data-label='Departures'],
+    .plain-table td[data-label='To'],
+    .plain-table td[data-label='Journey time'] {
+      grid-column: 1 / -1;
+    }
+
+    .plain-table td[data-label='Fare'] {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .plain-table td[data-label='Journey time'] {
+      font-size: 0.85rem;
+    }
+
+    .plain-table td[data-label='To']::before {
+      content: 'to ';
+      color: var(--color-text-muted);
+    }
   }
 
   /* Ferry FAQ (same pattern as the bus timetables FAQ) */
