@@ -1407,7 +1407,7 @@ const carToursJsonLd = [
     color: var(--color-text);
   }
 
-  [data-theme='night'] .ct-tour--scenic {
+  :global([data-theme='night']) .ct-tour--scenic {
     background: #191c22;
     color: #f5f5f5;
   }
@@ -1417,7 +1417,7 @@ const carToursJsonLd = [
     color: var(--color-text);
   }
 
-  [data-theme='night'] .ct-tour--tramonti {
+  :global([data-theme='night']) .ct-tour--tramonti {
     background: #13161b;
     color: #f5f5f5;
   }
@@ -1440,7 +1440,7 @@ const carToursJsonLd = [
     line-height: 1.55;
   }
 
-  [data-theme='night'] .ct-tour__lead { color: rgba(255, 255, 255, 0.72); }
+  :global([data-theme='night']) .ct-tour__lead { color: rgba(255, 255, 255, 0.72); }
 
   /* ═══════════════════════════════════════════
      MOSAIC GALLERY — compact 3-column
@@ -1463,6 +1463,8 @@ const carToursJsonLd = [
     transform: translateY(16px);
     transition: opacity 0.6s ease, transform 0.6s ease;
   }
+
+  :global([data-theme='night']) .ct-mosaic__item { background: #22262e; }
 
   .ct-mosaic__item.is-visible {
     opacity: 1;
@@ -1554,7 +1556,7 @@ const carToursJsonLd = [
     color: var(--color-text);
   }
 
-  [data-theme='night'] .ct-stop__body h3 { color: #ffffff; }
+  :global([data-theme='night']) .ct-stop__body h3 { color: #ffffff; }
 
   .ct-stop__body p {
     color: var(--color-text-muted);
@@ -1562,7 +1564,7 @@ const carToursJsonLd = [
     margin: 0;
   }
 
-  [data-theme='night'] .ct-stop__body p { color: rgba(255, 255, 255, 0.72); }
+  :global([data-theme='night']) .ct-stop__body p { color: rgba(255, 255, 255, 0.72); }
 
   /* ═══════════════════════════════════════════
      BRIDGE
@@ -1574,7 +1576,7 @@ const carToursJsonLd = [
     border-top: 1px solid rgba(0, 0, 0, 0.06);
   }
 
-  [data-theme='night'] .ct-bridge {
+  :global([data-theme='night']) .ct-bridge {
     background: #16191f;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
   }
@@ -1604,7 +1606,7 @@ const carToursJsonLd = [
     height: 3.5rem;
   }
 
-  [data-theme='night'] .ct-divider {
+  :global([data-theme='night']) .ct-divider {
     background: linear-gradient(180deg, #13161b 0%, #101318 100%);
   }
 
@@ -1628,7 +1630,7 @@ const carToursJsonLd = [
     flex-shrink: 0;
   }
 
-  [data-theme='night'] .ct-divider__icon {
+  :global([data-theme='night']) .ct-divider__icon {
     background: #191c22;
     color: rgba(255, 255, 255, 0.4);
   }

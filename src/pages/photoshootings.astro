@@ -1214,6 +1214,11 @@ const hubJsonLd = [
     object-fit: contain;
   }
 
+  /* The Localgrapher wordmark is black on transparent. */
+  :global([data-theme='night']) .platform-card__logo img[src*='localgrapher'] {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
   .platform-card--airbnb .platform-card__logo img {
     max-height: 74px;
   }
@@ -1926,7 +1931,7 @@ const hubJsonLd = [
   .travel-zone--4 { background: rgba(255, 89, 0, 0.12); color: var(--color-accent); }
   .travel-zone--5 { background: rgba(255, 89, 0, 0.2); color: var(--color-accent); }
 
-  [data-theme='night'] .travel-zone--3 { color: var(--color-accent-2); }
+  :global([data-theme='night']) .travel-zone--3 { color: var(--color-accent-2); }
 
   .travel-notes {
     margin-top: 1rem;
