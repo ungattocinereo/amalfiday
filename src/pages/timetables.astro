@@ -54,9 +54,10 @@ const heroStats = [
 
 const introParagraphs = [
   'These official SITA Sud PDF copies were refreshed on November 25, 2026. Each card shows the update date recorded inside the PDF and, separately, the start date printed in the timetable. Check the weekday, holiday and school-day symbols before travelling.',
-  'Each card also shows the period printed in the PDF header, where SITA prints one, and how long the file is listed as valid in the official SITA catalogue. The two can differ: a listing is often extended while the same PDF stays in force. Service notices may change individual departures before a new PDF is published.',
+  'Each card also shows the period printed in the PDF header, where SITA prints one, and how long the official SITA catalogue lists the file as valid, while a listing is current. The two can differ: a listing is often extended while the same PDF stays in force. Service notices may change individual departures before a new PDF is published.',
 ]
 
+// `validity` is empty while SITA lists no current date; the weekly check fills it in again.
 const timetables = [
   {
     number: '5120',
@@ -66,7 +67,7 @@ const timetables = [
     pdfUpdated: '2026-11-10',
     timetableFrom: '2026-11-09',
     timetableUntil: '2027-03-21',
-    validity: 'SITA listing: until December 31, 2026',
+    validity: '',
     route: ['Amalfi', 'Atrani', 'Minori', 'Maiori', 'Cetara', 'Vietri sul Mare', 'Salerno'],
     link: '/files/BUS-5120-AMALFI-MAIORI-SALERNO.pdf',
   },
@@ -78,7 +79,7 @@ const timetables = [
     pdfUpdated: '2026-11-10',
     timetableFrom: '2026-11-09',
     timetableUntil: '2027-03-21',
-    validity: 'SITA listing: until December 31, 2026',
+    validity: '',
     route: [
       'Scala',
       'Minuta',
@@ -99,7 +100,7 @@ const timetables = [
     pdfUpdated: '2026-10-30',
     timetableFrom: '2026-11-02',
     timetableUntil: null,
-    validity: 'SITA listing: until December 31, 2026',
+    validity: '',
     route: ['Amalfi', 'Conca', 'Furore', 'Agerola', 'Pimonte', 'Gragnano', 'Castellammare', 'Napoli'],
     link: 'https://amalfi.day/files/BUS-5080-AMALFI-AGEROLA-GRAGNANO-CASTELLAMMARE-NAPOLI.pdf',
   },
@@ -111,7 +112,7 @@ const timetables = [
     pdfUpdated: '2026-08-11',
     timetableFrom: null,
     timetableUntil: null,
-    validity: 'SITA listing: until December 31, 2026',
+    validity: '',
     route: [
       'Amalfi',
       'Atrani',
@@ -133,7 +134,7 @@ const timetables = [
     pdfUpdated: '2026-10-28',
     timetableFrom: '2026-11-02',
     timetableUntil: null,
-    validity: 'SITA listing: until December 31, 2026',
+    validity: '',
     route: [
       'Maiori',
       'Tramonti',
@@ -154,7 +155,7 @@ const timetables = [
     pdfUpdated: '2026-11-10',
     timetableFrom: '2026-11-09',
     timetableUntil: null,
-    validity: 'SITA listing: until December 31, 2026',
+    validity: '',
     route: [
       'Amalfi',
       'Conca',
@@ -472,10 +473,12 @@ const timetablesJsonLd = [
                   ) : 'Timetable start date not stated in PDF'}
                 </span>
               </span>
-              <span class="timetable-chip timetable-chip--date">
-                <i class="ph ph-calendar-blank" aria-hidden="true"></i>
-                {line.validity}
-              </span>
+              {line.validity && (
+                <span class="timetable-chip timetable-chip--date">
+                  <i class="ph ph-calendar-blank" aria-hidden="true"></i>
+                  {line.validity}
+                </span>
+              )}
             </div>
             <div class="timetable-card__actions">
               <a class="timetable-download" href={line.link} target="_blank" rel="noreferrer" aria-label={`Download SITA line ${line.number} timetable PDF`}>
