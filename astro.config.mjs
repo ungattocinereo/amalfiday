@@ -50,6 +50,8 @@ const lastmodFor = (url) => {
 export default defineConfig({
   site: SITE,
   output: 'static',
+  // Astro 7 defaults to 'jsx', which drops the space between text and a link on the next line.
+  compressHTML: true,
   redirects: {
     '/photoshootings/tom-semb-atrani/': '/photoshootings/tom-sam-atrani/',
   },
