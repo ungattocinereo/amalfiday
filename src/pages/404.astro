@@ -138,6 +138,20 @@ const destinations = [
     pointer-events: none;
   }
 
+  /* Same night sky as the home and contact heroes. */
+  :global([data-theme='night']) .hero404 {
+    background: #031e4d;
+  }
+
+  :global([data-theme='night']) .hero404::before {
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(35, 104, 190, 0.75) 0%,
+      rgba(35, 104, 190, 0.35) 42%,
+      transparent 70%
+    );
+  }
+
   .hero404__inner {
     position: relative;
     z-index: 2;

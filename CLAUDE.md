@@ -40,6 +40,7 @@ Pages pass `title`, `description`, `image` as props to BaseLayout.
 
 - **Design tokens** in `src/styles/tokens.css` — CSS custom properties for colors, fonts, spacing, shadows
 - **Day/Night theming** via `[data-theme='night']` selector overriding the same custom properties
+- In scoped `<style>` blocks write night overrides as `:global([data-theme='night']) .x`; a bare `[data-theme='night'] .x` is scoped by Astro and never matches `<html>` (checked by `tests/night-theme.test.mjs`)
 - **Fonts**: Libre Baskerville (display), Roboto (body), IBM Plex Mono (mono)
 - **Component-scoped CSS** in `<style>` blocks within `.astro` files
 - **Global styles** in `src/styles/global.css`

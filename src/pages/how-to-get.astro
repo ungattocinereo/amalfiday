@@ -2244,6 +2244,25 @@ const airportJsonLd = [
     color: #4d5864;
   }
 
+  :global([data-theme='night']) .late-card {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(20, 23, 27, 0.94);
+    color: var(--airport-ink);
+  }
+
+  :global([data-theme='night']) .late-card__time {
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+
+  :global([data-theme='night']) .late-card__time strong {
+    color: var(--airport-ink);
+  }
+
+  :global([data-theme='night']) .late-card__time span,
+  :global([data-theme='night']) .airport-late .late-card p {
+    color: var(--airport-muted);
+  }
+
   .airport-late__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
@@ -2423,7 +2442,7 @@ const airportJsonLd = [
     overflow: hidden;
     border-radius: 18px;
     color: var(--airport-ink);
-    background: #ffffff;
+    background: var(--airport-surface);
   }
 
   .cta-card__media {
@@ -2465,7 +2484,7 @@ const airportJsonLd = [
     margin: 0;
     font-size: 0.88rem;
     line-height: 1.45;
-    color: #5f6871;
+    color: var(--airport-muted);
   }
 
   .cta-card:hover .cta-card__body h3,
